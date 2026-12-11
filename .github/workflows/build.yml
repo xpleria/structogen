@@ -17,24 +17,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v2
-        with:
-          version: 10
+      # Version comes from package.json "packageManager".
+      - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Cache TypeScript
-        uses: actions/cache@v4
+      # Toolchains for the generated-code compile checks (each check skips when its tool is missing).
+      - uses: actions/setup-dotnet@v4
         with:
-          path: |
-            **/.tsbuildinfo
-          key: ${{ runner.os }}-ts-${{ hashFiles('**/tsconfig*.json') }}
+          dotnet-version: 9.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Build workspace
         run: pnpm -w run build
@@ -44,3 +48,13 @@ jobs:
 
       - name: Typecheck workspace
         run: pnpm -w run typecheck
+
+      - name: Test (engine, CLI, desktop main, template sets incl. compile checks)
+        run: pnpm -w run test
+
+      - name: Test frontend
+        run: pnpm --filter @xpleria/structogen-frontend test --watch=false
+
+      - name: CLI renders the fixture project with every built-in set
+        working-directory: test/fixtures/shop
+        run: node ../../../packages/cli/bin/structogen.js generate --dry-run
