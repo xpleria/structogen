@@ -57,8 +57,19 @@
 - Desktop UI: template editor is a plain textarea (no highlighting); schemas are read-only; targets can't be added/removed in the UI; no confirmation on eject/revert; the mock bridge is bundled in the production renderer (~188 kB total).
 - Desktop: a fresh checkout needs Electron's install script (`pnpm approve-builds` or `node install.js` in the electron package) before `electron-forge package`. Loading user/project plugins in the packaged app is wired but untested.
 
+## Dependency security (2026-12-11, `chore/dependency-security`)
+
+Closed all 297 open Dependabot alerts (8 critical, 138 high, 120 medium, 31 low); `pnpm audit` 375 → 0.
+
+- `pnpm update -r --depth Infinity` within existing ranges (Angular 21.2.x latest patch, etc.).
+- Majors: Electron 41 → 45, Electron Forge 7 → 8 (ESM, Node ≥ 22.17), `@electron/fuses` 2, `@yao-pkg/pkg` latest.
+- Overrides in `pnpm-workspace.yaml` for transitive packages whose parents still pin vulnerable versions: `css-what`, `glob`, `minimatch`, `tar`, `uuid`, `websocket-driver`. Remove an entry once its parent ships a fixed range.
+- `patches/electron-installer-common@0.10.4.patch`: glob ≥ 9 API (named promise `glob`) for the deb/rpm makers. Not exercised on Windows.
+- Follow-on fixes: desktop `main` → `.webpack/main/index.cjs` (Forge 8 webpack plugin); desktop ESLint uses `eslint-import-resolver-typescript` (ESM-only `exports` packages); frontend favicon moved into `packages/frontend/public/assets/icons` (Angular 21.2.33 rejects asset inputs outside the workspace root); CLI `pkg` targets node20 → node24 (node20 base binaries no longer published).
+- Verified: frozen install, build, lint, typecheck, tests, frontend tests, CLI fixture, `pnpm audit` 0; lockfile checked against every open alert's vulnerable range (0 matches; the old lockfile matched all 297); packaged Electron 45 app smoke run (six sets, renderer loaded); `pkg` Windows exe runs `--version` and `generate --dry-run`.
+
 ## Open items
 
-- Pushed to `origin/main` on 2026-12-11 (local commits rewritten to the GitHub noreply email first); CI results to be checked.
+- Pushed to `origin/main` on 2026-12-11 (local commits rewritten to the GitHub noreply email first); CI green on the first run.
 - Worktrees unregistered and merged branches deleted; leftover folder `../structogen-wt/` (node_modules) awaits owner approval to delete.
 - P-002 (LiquidJS) approved by the owner; the other defaulted decisions in [30-defaulted-decisions.md](30-defaulted-decisions.md) await confirmation.
