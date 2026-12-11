@@ -122,6 +122,11 @@ function compileCheck(files: Files): void {
 }
 
 describe("javascript template set", () => {
+  it("initializes enum defaults", async () => {
+    const schema = JSON.stringify({ title: "Ticket", type: "object", properties: { status: { type: "string", enum: ["pending", "done"], default: "pending" } } });
+    const r = await render({}, { "schemas/ticket.json": schema });
+    expect(fileOf(r, "ticket.js")).toContain("TicketStatus.PENDING");
+  });
   it("matches the golden files for the shop fixture", async () => {
     expectGolden(await renderFixture({ target: "javascript", plugins: [plugin] }), goldenDir, "generated/javascript");
   });
@@ -138,7 +143,7 @@ describe("javascript template set", () => {
     expect(edge).toContain("constructor: this.constructor_,");
     expect(edge).toContain("this.leaves = init.leaves ? init.leaves.map(Leaf.from) : init.leaves;");
     expect(edge).toContain("this.byName = init.byName ?");
-    expect(edge).toContain('this.level = init.level ?? 1;');
+    expect(edge).toContain('this.level = init.level ?? EdgeLevel.VALUE_1;');
     expect(edge).toContain("this.flags = init.flags ? [...init.flags] : [];");
   });
 

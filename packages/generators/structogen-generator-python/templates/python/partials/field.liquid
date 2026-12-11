@@ -5,7 +5,7 @@
   metadata whenever the Python attribute name differs from it.
 {% endcomment -%}
 {% assign has_default = false -%}
-{% if p.default != nil and p.isNamed == false -%}
+{% if p.defaultEnumMember != nil or p.default != nil and p.isNamed == false -%}
 {% assign has_default = true -%}
 {% case p.format -%}
 {% when 'date-time', 'date', 'time', 'uuid' -%}
@@ -25,7 +25,9 @@
 {% endif -%}
 {% assign literal = '' -%}
 {% if has_default -%}
-{% if p.isArray or p.isMap -%}
+{% if p.defaultEnumMember != nil -%}
+{% capture literal %}{{ p.baseType }}.{{ p.defaultEnumMember }}{% endcapture -%}
+{% elsif p.isArray or p.isMap -%}
 {% assign literal = p.default | json | prepend: 'default_factory=lambda: ' -%}
 {% elsif p.typeRef.name == 'boolean' -%}
 {% assign literal = p.default | append: '' | capitalize -%}

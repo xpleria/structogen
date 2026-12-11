@@ -115,6 +115,16 @@ int main() {
 `;
 
 describe("cpp template set", () => {
+  it("includes overridden filenames for referenced types", async () => {
+    const r = await render({ "/proj/templates/cpp/template-set.json": JSON.stringify({ naming: { file: "pascal" } }) });
+    expect(r.errors).toEqual([]);
+    expect(r.files?.find(f => f.path.endsWith("/Order.hpp"))?.content).toContain('#include "OrderStatus.hpp"');
+  });
+  it("initializes enum defaults", async () => {
+    const schema = JSON.stringify({ title: "Ticket", type: "object", properties: { status: { type: "string", enum: ["pending", "done"], default: "pending" } } });
+    const r = await render({ "/proj/schemas/ticket.json": schema });
+    expect(r.files?.find(f => f.path.endsWith("/ticket.hpp"))?.content).toContain("TicketStatus::Pending");
+  });
   it("matches the golden files for the shop fixture", async () => {
     const result = await renderFixture({ target: "cpp", plugins: [plugin] });
     expectGolden(result, goldenDir, "generated/cpp");

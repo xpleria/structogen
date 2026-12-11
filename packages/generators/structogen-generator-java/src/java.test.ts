@@ -67,6 +67,11 @@ const has = (cmd: string): boolean => spawnSync(cmd, ["-version"], { encoding: "
 const javacAvailable = has("javac");
 
 describe("java template set", () => {
+  it("initializes enum defaults", async () => {
+    const schema = JSON.stringify({ title: "Ticket", type: "object", properties: { status: { type: "string", enum: ["pending", "done"], default: "pending" } } });
+    const r = await render({ "/proj/schemas/ticket.json": schema });
+    expect(r.files?.find(f => f.path.endsWith("/Ticket.java"))?.content).toContain("TicketStatus.PENDING");
+  });
   it("matches the golden files for the shop fixture", async () => {
     const result = await renderFixture({ target: "java", plugins: [plugin] });
     expectGolden(result, goldenDir, "generated/java");

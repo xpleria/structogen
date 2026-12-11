@@ -1,4 +1,4 @@
-import type { PropertyDefinition, TypeDefinition, TypeRef } from "@xpleria/structogen-common";
+import type { Diagnostic, PropertyDefinition, TypeDefinition, TypeRef } from "@xpleria/structogen-common";
 import {
   applyCase,
   camelCase,
@@ -24,6 +24,7 @@ export interface ViewOptions {
   optionalAsNullable?: boolean;
   /** Maps TypeDefinition.source to the project-relative '/' path exposed to templates. */
   relativeSource?: (source: string) => string;
+  diagnostics?: Diagnostic[];
 }
 
 /** Names of all named types referenced by a TypeRef, including inside arrays/maps. */
@@ -71,10 +72,19 @@ export function enumIdentifier(value: string | number, manifest: TemplateSetMani
   return escapeIdentifier(manifest, cased);
 }
 
+function uniqueIdentifier(base: string, used: Set<string>): string {
+  let value = base;
+  let suffix = 2;
+  while (used.has(value)) value = `${base}${suffix++}`;
+  used.add(value);
+  return value;
+}
+
 export function buildEnumValueViews(def: TypeDefinition, manifest: TemplateSetManifest): EnumValueView[] {
+  const used = new Set<string>();
   return (def.enumValues ?? []).map((value) => ({
     value,
-    identifier: enumIdentifier(value, manifest),
+    identifier: uniqueIdentifier(enumIdentifier(value, manifest), used),
     isString: typeof value === "string",
   }));
 }
@@ -112,6 +122,19 @@ export function buildTypeView(def: TypeDefinition, options: ViewOptions): TypeVi
   const imports = [
     ...new Set(refs.filter((n) => n !== def.name).map((n) => applyCase(n, typeStyle))),
   ].sort(compare);
+  const used = new Set<string>();
+  const properties = def.properties.map((p) => {
+    const view = buildPropertyView(p, options);
+    const base = view.identifier;
+    view.identifier = uniqueIdentifier(base, used);
+    if (view.identifier !== base) options.diagnostics?.push({ severity: "warning", code: "SG2006", message: `property identifier collision: '${base}' renamed to '${view.identifier}'`, source: def.source, pointer: def.pointer });
+    return view;
+  });
+  const values = def.kind === "enum" ? buildEnumValueViews(def, manifest) : [];
+  for (const value of values) {
+    const base = enumIdentifier(value.value, manifest);
+    if (base !== value.identifier) options.diagnostics?.push({ severity: "warning", code: "SG2005", message: `enum member identifier collision: '${base}' renamed to '${value.identifier}'`, source: def.source, pointer: def.pointer });
+  }
   const view: TypeView = {
     name: def.name,
     kind: def.kind,
@@ -119,16 +142,32 @@ export function buildTypeView(def: TypeDefinition, options: ViewOptions): TypeVi
     source: options.relativeSource ? options.relativeSource(def.source) : def.source,
     pointer: def.pointer,
     names: typeNames(def.name, manifest),
-    properties: def.properties.map((p) => buildPropertyView(p, options)),
-    values: def.kind === "enum" ? buildEnumValueViews(def, manifest) : [],
+    properties,
+    values,
     imports,
+    references: [],
   };
   if (def.description !== undefined) view.description = def.description;
   return view;
 }
 
 export function buildTypeViews(defs: TypeDefinition[], options: ViewOptions): TypeView[] {
-  return defs.map((d) => buildTypeView(d, options));
+  const views = defs.map((d) => buildTypeView(d, options));
+  const byName = new Map(views.map((view) => [view.name, view]));
+  for (const view of views) {
+    view.references = view.imports.flatMap((name) => {
+      const target = views.find((v) => v.names.type === name);
+      return target ? [{ name, file: target.names.file, kind: target.kind }] : [];
+    });
+    for (const prop of view.properties) {
+      if (prop.typeRef.kind !== "named" || prop.default === undefined) continue;
+      const target = byName.get(prop.typeRef.name);
+      if (target?.kind !== "enum") continue;
+      const member = target.values.find((v) => v.value === prop.default);
+      if (member) prop.defaultEnumMember = member.identifier;
+    }
+  }
+  return views;
 }
 
 const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);

@@ -56,7 +56,7 @@ const errorText = (e: unknown): string => (e instanceof Error ? e.message : Stri
 export interface LoadProjectPluginsOptions {
   fileSystem: FileSystem;
   projectDir: string;
-  /** `plugins` of the project file; when non-empty, automatic discovery is skipped. */
+  /** `plugins` of the project file; when present, automatic discovery is skipped. */
   explicit?: string[];
   /** e.g. ~/.structogen/plugins (only scanned when discovery runs). */
   userPluginDir?: string;
@@ -71,7 +71,7 @@ export async function loadProjectPlugins(
 ): Promise<{ plugins: RegisteredPlugin[]; diagnostics: Diagnostic[] }> {
   const plugins: RegisteredPlugin[] = [];
   const diagnostics: Diagnostic[] = [];
-  if (options.explicit && options.explicit.length > 0) {
+  if (options.explicit !== undefined) {
     for (const specifier of options.explicit) {
       const r = await loadPluginModule(specifier, options.projectDir);
       diagnostics.push(...r.diagnostics);

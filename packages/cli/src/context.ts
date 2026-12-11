@@ -42,9 +42,7 @@ export class Context {
     const initial = new StructogenEngine({ fileSystem: this.fs, baseDir: this.cwd });
     const project = projectFile ? await initial.loadProject(projectFile) : undefined;
     if (project?.diagnostics.some(d => d.severity === 'error')) { this.diagnostics(project.diagnostics); return { engine: initial, failed: true }; }
-    const loaded = project?.config.plugins?.length === 0
-      ? { plugins: [], diagnostics: [] }
-      : await loadProjectPlugins({ fileSystem: this.fs, projectDir: project?.projectDir ?? this.cwd, explicit: project?.config.plugins, userPluginDir: path.join(os.homedir(), '.structogen', 'plugins') });
+    const loaded = await loadProjectPlugins({ fileSystem: this.fs, projectDir: project?.projectDir ?? this.cwd, explicit: project?.config.plugins, userPluginDir: path.join(os.homedir(), '.structogen', 'plugins') });
     const failed = this.diagnostics(loaded.diagnostics);
     const engine = new StructogenEngine({ fileSystem: this.fs, baseDir: this.cwd, plugins: [...loaded.plugins, ...(this.io.extraPlugins ?? []), ...[csharp, typescript, javascript, python, java, cpp].map(plugin => ({ plugin, origin: 'builtin' as const }))], userTemplateDir: path.join(os.homedir(), '.structogen', 'templates'), version });
     return { engine, failed };

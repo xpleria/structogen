@@ -325,8 +325,8 @@ export class StructogenEngine {
     return dedupeDiagnostics(diagnostics);
   }
 
-  generate(request: GenerateRequest): Promise<GenerateResult> {
-    return this.run(request, "generate");
+  generate(request: GenerateRequest, includeFiles = false): Promise<GenerateResult> {
+    return this.run(request, "generate", includeFiles);
   }
 
   /** Same as generate, but nothing is written and `files` is always set. */
@@ -334,11 +334,11 @@ export class StructogenEngine {
     return this.run(request, "preview");
   }
 
-  private async run(request: GenerateRequest, mode: Mode): Promise<GenerateResult> {
+  private async run(request: GenerateRequest, mode: Mode, includeFiles = false): Promise<GenerateResult> {
     const diagnostics: Diagnostic[] = [...(await this.initializePlugins())];
     const dry = mode === "preview" || request.dryRun === true;
     const check = request.check === true;
-    const keepFiles = dry || check;
+    const keepFiles = dry || check || includeFiles;
     const finish = (files: GeneratedFile[], stale?: string[]): GenerateResult => {
       const unique = dedupeDiagnostics(diagnostics);
       const errors = unique.filter((d) => d.severity === "error").map(formatDiagnostic);
@@ -409,7 +409,7 @@ export class StructogenEngine {
     const viewsFor = (optionalAsNullable: boolean): TypeView[] => {
       let views = viewCache.get(optionalAsNullable);
       if (!views) {
-        views = buildTypeViews(model.types, { manifest, optionalAsNullable, relativeSource });
+        views = buildTypeViews(model.types, { manifest, optionalAsNullable, relativeSource, diagnostics });
         viewCache.set(optionalAsNullable, views);
       }
       return views;

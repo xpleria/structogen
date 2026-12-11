@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PropertyDefinition, TypeDefinition, TypeRef } from "@xpleria/structogen-common";
-import { buildRenderContext, buildTypeView, collectNamedRefs, enumIdentifier, type TemplateSetManifest } from "../index.js";
+import { buildRenderContext, buildTypeView, buildTypeViews, collectNamedRefs, enumIdentifier, type TemplateSetManifest } from "../index.js";
 
 const manifest: TemplateSetManifest = {
   name: "demo",
@@ -35,6 +35,14 @@ const object = (name: string, properties: PropertyDefinition[]): TypeDefinition 
 const relativeSource = (s: string) => s.replace("/proj/", "");
 
 describe("buildTypeView", () => {
+  it("exposes reference filenames and matching enum default identifiers", () => {
+    const status: TypeDefinition = { ...object("order status", []), kind: "enum", enumValues: ["in-progress", "done"] };
+    const order = object("Order", [prop("status", { kind: "named", name: "order status" }, { default: "in-progress" }), prop("other", { kind: "named", name: "order status" }, { default: "missing" })]);
+    const [view] = buildTypeViews([order, status], { manifest });
+    expect(view.references).toEqual([{ name: "OrderStatus", file: "order_status", kind: "enum" }]);
+    expect(view.properties[0].defaultEnumMember).toBe("IN_PROGRESS");
+    expect(view.properties[1].defaultEnumMember).toBeUndefined();
+  });
   const def = object("user profile", [
     prop("first-name", prim("string")),
     prop("class", prim("string")),
@@ -116,7 +124,7 @@ describe("enum values", () => {
       "VALUE_42",
       "VALUE_2_FA",
       "@VALUE",
-      "@VALUE",
+      "@VALUE2",
     ]);
     expect(view.values[0]).toEqual({ value: "active", identifier: "ACTIVE", isString: true });
     expect(view.values[3]).toMatchObject({ value: 1, isString: false });

@@ -3,11 +3,14 @@
   constructed), a JSDoc `@import` for the typedefs and enums used in annotations.
 {%- endcomment -%}
 {%- assign hasClassImport = false -%}
-{%- for name in type.imports -%}
-{%- assign other = types | where: 'names.type', name | first -%}
-{%- if other.kind == 'object' -%}
+{%- for ref in type.references -%}
+{%- assign runtime = false -%}
+{%- for p in type.properties -%}
+{%- if p.defaultEnumMember != nil and p.baseType == ref.name -%}{%- assign runtime = true -%}{%- endif -%}
+{%- endfor -%}
+{%- if ref.kind == 'object' or runtime -%}
 {%- assign hasClassImport = true -%}
-import { {{ name }} } from "./{{ other.names.file }}{{ options.importExtension }}";
+import { {{ ref.name }} } from "./{{ ref.file }}{{ options.importExtension }}";
 {% endif -%}
 {%- endfor -%}
 {%- if hasClassImport -%}
@@ -15,12 +18,15 @@ import { {{ name }} } from "./{{ other.names.file }}{{ options.importExtension }
 {% endif -%}
 {%- if type.imports.size > 0 -%}
 /**
-{% for name in type.imports -%}
-{%- assign other = types | where: 'names.type', name | first -%}
-{%- if other.kind == 'object' -%}
- * @import { {{ name }}Init, {{ name }}Json } from "./{{ other.names.file }}{{ options.importExtension }}"
-{% else -%}
- * @import { {{ name }} } from "./{{ other.names.file }}{{ options.importExtension }}"
+{% for ref in type.references -%}
+{%- assign runtime = false -%}
+{%- for p in type.properties -%}
+{%- if p.defaultEnumMember != nil and p.baseType == ref.name -%}{%- assign runtime = true -%}{%- endif -%}
+{%- endfor -%}
+{%- if ref.kind == 'object' -%}
+ * @import { {{ ref.name }}Init, {{ ref.name }}Json } from "./{{ ref.file }}{{ options.importExtension }}"
+{% elsif runtime == false -%}
+ * @import { {{ ref.name }} } from "./{{ ref.file }}{{ options.importExtension }}"
 {% endif -%}
 {%- endfor -%}
  */

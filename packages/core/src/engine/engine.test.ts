@@ -85,6 +85,18 @@ const request = { projectFile: "/proj/structogen.json" };
 const codes = (r: { diagnostics: { code: string }[] }) => r.diagnostics.map((d) => d.code);
 
 describe("StructogenEngine end to end", () => {
+  it("disambiguates colliding enum and property identifiers with diagnostics", async () => {
+    const schema = JSON.stringify({ title: "User", type: "object", properties: { user_id: { type: "string" }, userId: { type: "string" }, status: { $ref: "#/$defs/Status" } }, $defs: { Status: { enum: ["in-progress", "in_progress", "in progress"] } } });
+    const { engine } = setup({ "/proj/schemas/user.json": schema });
+    const result = await engine.preview(request);
+    expect(result.files?.find(f => f.path.endsWith("user.dm"))?.content).toContain("string userId2");
+    expect(result.files?.find(f => f.path.endsWith("status.dm"))?.content).toContain("InProgress2");
+    expect(result.files?.find(f => f.path.endsWith("status.dm"))?.content).toContain("InProgress3");
+    expect(result.diagnostics).toEqual(expect.arrayContaining([
+      expect.objectContaining({ code: "SG2005", severity: "warning", source: "/proj/schemas/user.json", pointer: "/$defs/Status" }),
+      expect.objectContaining({ code: "SG2006", severity: "warning", source: "/proj/schemas/user.json", pointer: "" }),
+    ]));
+  });
   it("generates class, enum, once and schema outputs from a plugin template set", async () => {
     const { fs, engine } = setup();
     const result = await engine.generate(request);

@@ -42,13 +42,14 @@
   {%- assign optional = false -%}
 {%- endif -%}
 {%- assign result = conv -%}
+{%- capture defaultValue -%}{%- if p.defaultEnumMember != nil -%}{{ p.baseType }}.{{ p.defaultEnumMember }}{%- else -%}{{ p.default | json }}{%- endif -%}{%- endcapture -%}
 {%- if mode == 'init' and useDefault -%}
   {%- if conv != src -%}
-    {%- capture result -%}{{ src }} ? {{ conv }} : {{ p.default | json }}{%- endcapture -%}
+    {%- capture result -%}{{ src }} ? {{ conv }} : {{ defaultValue }}{%- endcapture -%}
   {%- elsif p.nullable -%}
-    {%- capture result -%}{{ src }} === undefined ? {{ p.default | json }} : {{ src }}{%- endcapture -%}
+    {%- capture result -%}{{ src }} === undefined ? {{ defaultValue }} : {{ src }}{%- endcapture -%}
   {%- else -%}
-    {%- capture result -%}{{ src }} ?? {{ p.default | json }}{%- endcapture -%}
+    {%- capture result -%}{{ src }} ?? {{ defaultValue }}{%- endcapture -%}
   {%- endif -%}
 {%- elsif conv != src and optional -%}
   {%- capture result -%}{{ src }} ? {{ conv }} : {{ src }}{%- endcapture -%}
