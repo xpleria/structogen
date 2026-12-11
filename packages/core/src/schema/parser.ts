@@ -164,7 +164,22 @@ class Run {
     if (await this.namedKind(root)) await this.define(root, rootName, true);
     else {
       this.inspect(root);
-      this.diag('SG1003', 'warning', 'Root is not an object or enum', root);
+      // A definitions-only document ({ $defs: {...} } with no type/properties) is a normal
+      // shared-types file: report it as info, not as a warning.
+      const r = obj(doc.json);
+      const definitionsOnly =
+        (isObj(r.$defs) || isObj(r.definitions)) &&
+        r.type === undefined &&
+        r.properties === undefined &&
+        r.items === undefined &&
+        r.enum === undefined &&
+        r.$ref === undefined;
+      this.diag(
+        'SG1003',
+        definitionsOnly ? 'info' : 'warning',
+        definitionsOnly ? 'Root only holds definitions; no root type generated' : 'Root is not an object or enum',
+        root,
+      );
     }
     for (const [section, entries] of Object.entries(obj(doc.json))) {
       if ((section !== '$defs' && section !== 'definitions') || !isObj(entries)) continue;
