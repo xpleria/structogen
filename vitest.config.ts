@@ -19,6 +19,7 @@ export default defineConfig({
     include: [
       "packages/{common,utils,core,cli}/src/**/*.test.ts",
       "packages/generators/*/src/**/*.test.ts",
+      "test/**/*.test.ts",
     ],
     environment: "node",
   },
