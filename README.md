@@ -1,206 +1,149 @@
-# 🌐 Structogen
+# Structogen
 
-Structogen is a multi‑platform code generation system designed to turn **JSON Schemas** into **typed class files** across multiple programming languages. It eliminates repetitive boilerplate, enforces consistency across ecosystems, and provides a unified workflow for teams working across different stacks.
+Structogen generates typed source code from JSON Schema. Every generated source file is rendered from a Liquid template, so you can read, override, extend or replace exactly what is generated for each language, without touching Structogen's code.
 
-Structogen consists of:
+You use it in two ways, both backed by the same generation engine:
 
-1.  **A desktop application** (Electron + Angular)
-2.  **A command‑line interface (CLI)**
-3.  **A shared core engine**
-4.  **A plugin system for language generators**
+- **CLI** (`structogen`): scripts, CI, build steps.
+- **Desktop app** (Electron + Angular): manage a project, preview output, edit templates and see diagnostics.
 
-Both the desktop app and CLI use the same underlying engine and can operate independently or together.
+Output depends on the inputs, templates and options. In particular, a header using `structogen.version` uses the version of the CLI or desktop app running it.
 
-----------
+## How it works
 
-# 🖥️ 1. Desktop Application (Electron + Angular)
+1. A **project** (`structogen.json`) lists the schemas and one or more **targets**.
+2. Each target names a **template set**: a folder with a `template-set.json` manifest and `.liquid` files. The manifest says which files to produce (`outputs`), how types are mapped and named, and which options exist.
+3. The engine parses the schemas into a language-neutral model, builds a render context (types, properties, options, ...), and renders the set's templates into files.
 
-### **Role in the ecosystem**
+Built-in languages are template sets shipped by built-in plugins. A project can override single files of a set, a user can override them for all projects, and plugins (npm packages) can add whole sets and Liquid filters.
 
-The desktop app is the **visual, user‑friendly interface** for Structogen. It is ideal for developers, architects, and technical writers who prefer an interactive environment for managing schemas and previewing generated code.
-
-### **What it provides**
-
--   **Project‑based workflow**  
-    A Structogen Project stores configuration such as:
-    
-    -   File naming conventions
-    -   Header templates
-    -   Language‑specific settings
-    -   Output folder structure
-    -   Excluded files or patterns
-    -   Custom template overrides
--   **Schema management**  
-    Import, edit, preview, and organize JSON Schemas.
-    
--   **Live previews**  
-    See how a schema translates into:
-    
-    -   C# classes
-    -   C++ structs
-    -   JavaScript/TypeScript models
-    -   Python classes
-    -   (and any additional languages installed via plugins)
--   **Batch generation**  
-    Generate entire sets of classes for multiple languages at once.
-    
-
-### **Architectural role**
-
-The desktop app acts as:
-
--   A **configuration hub**
--   A **visual editor**
--   A **preview and validation tool**
--   A **front‑end orchestrator** that delegates generation to the shared Structogen engine
--   A **plugin host**, capable of loading external language generators from a user plugin directory
-
-----------
-
-# 🧰 2. Command‑Line Interface (CLI)
-
-### **Role in the ecosystem**
-
-The CLI is designed for:
-
--   Automation
--   CI/CD pipelines
--   Power users
--   Integration into build systems
--   Scripted workflows
-
-### **What it provides**
-
--   Generate classes from JSON Schemas using a single command
--   Use Structogen project files for consistent configuration
--   Override settings via command‑line flags
--   Integrate into Git hooks, build scripts, or deployment pipelines
--   Load external language generator plugins installed via npm
-
-### **Architectural role**
-
-The CLI is the **automation layer** of Structogen.  
-It uses the same core engine as the desktop app, ensuring identical output across environments.
-
-----------
-
-# 🔧 3. Shared Core Engine
-
-Both the desktop app and CLI rely on a **shared generation engine**, responsible for:
-
--   Parsing JSON Schemas
--   Mapping schema definitions to language‑specific constructs
--   Applying project configuration rules
--   Producing final class files
--   Loading and orchestrating language generator plugins
-
-### **Built‑in generators**
-
-Structogen ships with built‑in generators for:
-
--   C#
--   C++
--   JavaScript
--   TypeScript
--   Python
-
-These are implemented as **first‑class plugins** under:
+## Quick start (CLI)
 
 ```
-packages/generators/structogen-generator-*
-
+structogen init --targets typescript,csharp
+structogen generate
+structogen generate --check
 ```
 
-They follow the same interface as external plugins.
-
-----------
-
-# 🔌 4. Plugin System (Extensible Language Generators)
-
-Structogen supports a **plugin architecture** that allows developers to add support for new languages without modifying Structogen itself.
-
-### **Plugin types**
-
--   **Built‑in plugins** (bundled with Structogen)
--   **External plugins** (installed via npm or placed in the user plugin directory)
-
-### **Plugin discovery**
-
-Structogen discovers plugins in two ways:
-
-#### **1. Automatic discovery**
-
-Searches for packages matching:
-
-```
-structogen-generator-*
-@*/structogen-generator-*
-
-```
-
-#### **2. Explicit configuration**
-
-A Structogen project file can specify plugins:
+In an empty directory, `init` writes `structogen.json` and an example schema in `schemas/`. The command above writes this project file:
 
 ```json
 {
-  "plugins": [
-    "@someone/structogen-generator-java",
-    "@someone/structogen-generator-rust"
-  ]
+  "schemas": [
+    "schemas/**/*.json"
+  ],
+  "outputDir": "generated",
+  "templateDirs": [
+    "templates"
+  ],
+  "header": "Generated by Structogen {{ structogen.version }}. Do not edit.",
+  "targets": {
+    "typescript": {},
+    "csharp": {}
+  }
 }
-
 ```
 
-Explicit config overrides automatic discovery.
+`generate` writes `generated/<target>/...` and prints one line per target:
 
-### **Where plugins are loaded from**
+```
+$ structogen generate
+typescript: 3 file(s) written
+csharp: 2 file(s) written
+```
 
--   **CLI:** local + global `node_modules`
--   **Desktop app:** user plugin directory (`~/.structogen/plugins`)
+`generate --check` writes nothing. It exits 1 and lists expected files that are missing or differ. For example, delete `generated/typescript/index.ts` after the quick start:
 
-----------
+```
+$ structogen generate --check -t typescript
+Stale: generated/typescript/index.ts
+```
 
-# 📁 5. Structogen Project File
+Other commands: `validate` (parse schemas only), `templates list|show|eject`, `plugins list`. See [docs/cli.md](docs/cli.md).
 
-A Structogen project file defines how code should be generated.
+To run the CLI from a checkout, build first and call `node packages/cli/bin/structogen.js <command>`.
 
-### **What it contains**
+## Desktop app
 
--   Target languages
--   Header templates
--   Naming conventions
--   Output directory structure
--   File exclusions
--   Custom template overrides
--   Plugin configuration
+The desktop app opens or creates a `structogen.json` and has four sections: Schemas, Targets (set, options, output folder), Templates (view, edit, revert, eject) and Output (preview and generate), with a diagnostics panel. Template edits are saved in the project's first `templateDirs` folder. The CLI reads overrides from the same directory. Start it from a checkout with `pnpm dev:desktop` (see Development).
 
-### **Architectural role**
+## Built-in template sets
 
-It enables Structogen to be:
+Each set is a folder under `packages/generators/structogen-generator-<lang>/templates/<lang>/`. Options go in `targets.<name>.options`.
 
--   Repeatable
--   Shareable
--   CI/CD‑friendly
--   Version‑controlled
+- `csharp`: C# classes, one `.cs` per object and enum. Options: `namespace` (`Generated`), `nullableReferenceTypes` (`true`), `optionalAsNullable` (`true`).
+- `typescript`: interfaces and enums plus an `index.ts`. Options: `enumStyle` (`union`), `importExtension` (`.js`), `optionalAsNullable` (`false`).
+- `javascript`: ES-module classes with JSDoc types plus `index.js`. Option: `importExtension` (`.js`).
+- `python`: classes and enums plus `__init__.py`. Option: `optionalAsNullable` (`true`).
+- `java`: classes and enums, placed in the folder of the `package` option. Options: `package` (`generated`), `jackson` (`false`).
+- `cpp`: C++ structs and enums as `.hpp`. Options: `namespace` (`generated`), `optionalAsNullable` (`true`).
 
-----------
+`structogen templates show <set>` prints a set's resolved outputs, option defaults and template list; each generator's README describes its output and options in detail.
 
-# 🔄 6. How Everything Works Together
+## Customizing in four steps
 
-### **Workflow overview**
+1. **Look at the templates.** `structogen templates show csharp` lists every template and the layer it comes from; `structogen templates show csharp class` prints one.
+2. **Override one file.** `structogen templates eject csharp header` copies `header.liquid` to `templates/csharp/header.liquid`. Edit it. Only that file changes; the rest still comes from the built-in set. Put it in `~/.structogen/templates/csharp/` instead to apply it to all your projects.
+3. **Eject a whole set.** `structogen templates eject csharp` copies all resolved templates and a `template-set.json` so you can edit them locally. Alternatively create a set that `extends` a built-in one and replaces just what you need.
+4. **Write your own set or plugin.** Create `templates/<name>/template-set.json` and templates in your project, then add `"<name>": {}` to `targets`. To share it, ship it in an npm package that exports a plugin (`structogen-generator-*`), which can also add Liquid filters.
 
-1.  User creates or imports JSON Schemas
-2.  Structogen (UI or CLI) loads the project configuration
-3.  The core engine interprets the schema
-4.  Built‑in and external plugins provide language‑specific generation
-5.  Output files are generated in the desired structure
+Details, with run-through examples: [docs/template-authoring.md](docs/template-authoring.md) and [docs/plugins.md](docs/plugins.md).
 
-### **Separation of concerns**
+## Documentation
 
--   **Desktop UI** → interaction, previews, configuration
--   **CLI** → automation, scripting, pipelines
--   **Core engine** → schema parsing, generation logic, plugin orchestration
--   **Plugins** → language‑specific code generation
--   **Project file** → configuration
+| Document | Contents |
+| --- | --- |
+| [docs/cli.md](docs/cli.md) | Commands, options, exit codes |
+| [docs/project-file.md](docs/project-file.md) | `structogen.json` reference |
+| [docs/template-authoring.md](docs/template-authoring.md) | Template sets, manifest, layers, render context, filters, examples |
+| [docs/plugins.md](docs/plugins.md) | Writing and loading plugins |
+| [docs/diagnostics.md](docs/diagnostics.md) | Every diagnostic code |
 
+## Repository layout
+
+pnpm workspace (`packages/*` and `packages/generators/*`):
+
+| Path | Package | Role |
+| --- | --- | --- |
+| `packages/common` | `@xpleria/structogen-common` | Shared types: project config, diagnostics, IPC API |
+| `packages/utils` | `@xpleria/structogen-utils` | File system abstraction, path and logging helpers |
+| `packages/core` | `@xpleria/structogen-core` | Schema parser, template resolver and renderer, engine, plugin loading |
+| `packages/generators/structogen-generator-*` | one per language | Built-in plugins; each holds `templates/<lang>/` |
+| `packages/cli` | `@xpleria/structogen-cli` | The `structogen` command |
+| `packages/desktop` | `@xpleria/structogen-desktop` | Electron main process (Electron Forge) |
+| `packages/frontend` | `@xpleria/structogen-frontend` | Angular renderer |
+
+Other folders: `test/fixtures/shop` (example project used by tests and docs), `agent-docs` (design and work records), `scripts`, `resources`, `assets`, `tools`, `user-plugins`.
+
+## Development
+
+Requires Node.js and pnpm.
+
+```
+pnpm install
+pnpm build                 # build every package (tsc; frontend via ng build)
+pnpm test                  # vitest run for the Node packages (no prior build needed)
+pnpm test:watch            # vitest in watch mode
+pnpm typecheck
+pnpm lint
+```
+
+The frontend has its own test runner (Angular):
+
+```
+pnpm --filter @xpleria/structogen-frontend test --watch=false
+```
+
+Desktop app:
+
+```
+pnpm dev:frontend          # ng serve for the renderer alone
+pnpm dev:desktop           # electron-forge start (main process)
+pnpm build:renderer        # build the Angular renderer and copy it into the desktop package
+pnpm dist:desktop          # package the desktop app (electron-forge package)
+pnpm dist:cli              # package the CLI with pkg (win/linux/macos binaries)
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
