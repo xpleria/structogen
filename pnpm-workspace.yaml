@@ -9,3 +9,16 @@ allowBuilds:
     esbuild: true
     lmdb: true
     msgpackr-extract: true
+# Security overrides: lift vulnerable transitive versions that their parents still pin
+# (Dependabot cannot update these; see agent-docs/02-forge/10-template-driven-generation/40-progress.md,
+# "Dependency security"). Remove an entry once
+# its parent ships a fixed range.
+overrides:
+  "css-what@<8.1.0": "^8.1.0"
+  "glob@<14.0.6": "^14.0.6"
+  "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
+  "tar@<8.0.2": "^8.0.2"
+  "uuid@<11.1.1": "^11.1.1"
+  "websocket-driver@<0.8.3": "^0.8.3"
+patchedDependencies:
+  electron-installer-common@0.10.4: patches/electron-installer-common@0.10.4.patch
