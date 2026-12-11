@@ -13,5 +13,6 @@ Read this index first to continue existing work. For an authorized topic, follow
 
 | Topic | Answers | Status |
 | --- | --- | --- |
+| [Template-driven generation](10-template-driven-generation/00-template-driven-generation-index.md) | How Structogen is finished with template sets in Liquid: design, plan, defaulted decisions, progress. | `forge: active` (commencement 2026-12-11, owner msg 1580748195875790880) |
 
-No active workstream has commencement sign-off. Create a topic only after the owner authorizes its work.
+Create a topic only after the owner authorizes its work.
