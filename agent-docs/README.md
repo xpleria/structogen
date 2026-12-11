@@ -9,6 +9,7 @@ This tree holds work that is still in motion or worth remembering about how the 
 | `01-lore/` | Living memory by enduring subject: lessons, rationale, and pitfalls. | [`Lore index`](01-lore/00-lore-index.md) |
 | `02-forge/` | Active, owner-authorized work, one topic per workstream. | [`Forge index`](02-forge/00-forge-index.md) |
 | `03-horizon/` | Future work not yet started. | [`Horizon index`](03-horizon/00-horizon-index.md) |
+| `05-crew/` | Who works on the project: roles, threads, crew rules and the task list. | [`Crew`](05-crew/00-crew-index.md) |
 
 Shared naming, numbering, headers, retrieval, evidence, helper, and split/merge conventions are defined once in [`docs/README.md`](../docs/README.md#documentation-conventions). The lifecycle rules below are specific to this tree.
 
