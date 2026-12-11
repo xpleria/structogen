@@ -40,10 +40,19 @@ from typing import {{ tp | remove_first: ',' | replace: ',', ', ' }}
 {% if probe contains 'UUID' -%}
 from uuid import UUID
 {% endif -%}
+{% for ref in type.references -%}
+{% assign runtime = false -%}
+{% for p in type.properties -%}
+{% if p.defaultEnumMember != nil and p.baseType == ref.name -%}{% assign runtime = true -%}{% endif -%}
+{% endfor -%}
+{% if runtime -%}
+from .{{ ref.file }} import {{ ref.name }}
+{% endif -%}
+{% endfor -%}
 {% if type.imports.size > 0 -%}
 
 if TYPE_CHECKING:
-{% for name in type.imports -%}
-    from .{{ name | snake_case }} import {{ name }}
+{% for ref in type.references -%}
+    from .{{ ref.file }} import {{ ref.name }}
 {% endfor -%}
 {% endif -%}

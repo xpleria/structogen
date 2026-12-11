@@ -3,7 +3,9 @@
   numeric defaults are applied; defaults of containers and generated types are not.
   Parameter: p.
 {% endcomment -%}
-{% if p.default != nil and p.isNamed == false and p.isArray == false and p.isMap == false -%}
+{% if p.defaultEnumMember != nil -%}
+{{ p.baseType }}::{{ p.defaultEnumMember }}
+{%- elsif p.default != nil and p.isNamed == false and p.isArray == false and p.isMap == false -%}
 {% case p.typeRef.name -%}
 {% when 'string' -%}
 {{ p.default | quote -}}

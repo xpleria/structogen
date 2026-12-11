@@ -25,6 +25,8 @@ export interface PropertyView {
   isNamed: boolean;
   description?: string;
   default?: unknown;
+  /** Identifier of the matching referenced enum value, if any. */
+  defaultEnumMember?: string;
   deprecated: boolean;
   format?: string;
   constraints?: PropertyConstraints;
@@ -55,6 +57,7 @@ export interface TypeView {
   values: EnumValueView[];
   /** Cased names of other named types referenced by the properties (deduped, sorted). */
   imports: string[];
+  references: Array<{ name: string; file: string; kind: "object" | "enum" }>;
 }
 
 export interface RenderContext {

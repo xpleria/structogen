@@ -6,6 +6,9 @@
 {% include 'partials/type', p: p -%}
 {% endcapture -%}
 {% assign init = '' -%}
+{% if p.defaultEnumMember != nil -%}
+{% capture init %} = {{ p.baseType }}.{{ p.defaultEnumMember }}{% endcapture -%}
+{% endif -%}
 {% if p.default != nil and p.isNamed == false and p.format == nil -%}
 {% case p.typeRef.name -%}
 {% when 'string' -%}

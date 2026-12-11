@@ -98,6 +98,18 @@ const generated = (result: GenerateResult) =>
   (result.files ?? []).map((f) => ({ name: path.basename(f.path), content: f.content }));
 
 describe("typescript template set", () => {
+  it("documents enum defaults without adding an initializer", async () => {
+    const schema = JSON.stringify({ title: "Ticket", type: "object", properties: { status: { type: "string", enum: ["pending", "done"], default: "pending" } } });
+    const r = await render({}, { "schemas/ticket.json": schema });
+    expect(fileOf(r, "ticket.ts")).toContain('@default "pending"');
+    expect(fileOf(r, "ticket.ts")).toContain('status?: TicketStatus;');
+  });
+  it("uses overridden file naming in imports", async () => {
+    const result = await render({}, { "templates/typescript/template-set.json": JSON.stringify({ naming: { file: "pascal" } }) });
+    expect(result.errors).toEqual([]);
+    expect(fileOf(result, "Order.ts")).toContain('from "./OrderStatus.js"');
+  });
+
   it("matches the golden files for the shop fixture", async () => {
     expectGolden(await renderFixture({ target: "typescript", plugins: [plugin] }), goldenDir, "generated/typescript");
   });

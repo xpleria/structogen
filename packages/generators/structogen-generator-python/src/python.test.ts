@@ -82,6 +82,16 @@ function withPackage(files: Array<{ name: string; content: string }>, body: (tmp
 }
 
 describe("python template set", () => {
+  it("initializes enum defaults", async () => {
+    const schema = JSON.stringify({ title: "Ticket", type: "object", properties: { status: { type: "string", enum: ["pending", "done"], default: "pending" } } });
+    const r = await render({ "/proj/schemas/ticket.json": schema });
+    expect(r.files?.find(f => f.path.endsWith("/ticket.py"))?.content).toContain("TicketStatus.PENDING");
+    if (python) withPackage((r.files ?? []).map(f => ({ name: path.basename(f.path), content: f.content })), tmp => {
+      const run = spawnSync(python, ["-c", "from shop.ticket import Ticket; assert Ticket().status.value == 'pending'"], { cwd: tmp, encoding: "utf8" });
+      expect(run.stderr).toBe("");
+      expect(run.status).toBe(0);
+    });
+  });
   it("matches the golden files for the shop fixture", async () => {
     const result = await renderFixture({ target: "python", plugins: [plugin] });
     expectGolden(result, goldenDir, "generated/python");

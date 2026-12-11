@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { StructogenEngine } from '@xpleria/structogen-core';
+import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,6 +21,25 @@ function prepareSet(dir: string) {
   fs.writeFileSync(path.join(dir, 'header.liquid'), 'original header');
 }
 describe('CLI integration', () => {
+  it('reports the package version', async () => {
+    const result = await harness().call('--version');
+    expect(result.code).toBe(0);
+    expect(result.out.trim()).toBe(createRequire(import.meta.url)('../package.json').version);
+  });
+  it('renders only once when generating and reports target counts', async () => {
+    const h = harness();
+    expect((await h.call('init', '--targets', 'mini')).code).toBe(0);
+    prepareSet(path.join(h.cwd, 'templates/mini'));
+    const preview = vi.spyOn(StructogenEngine.prototype, 'preview');
+    const generate = vi.spyOn(StructogenEngine.prototype, 'generate');
+    try {
+      const result = await h.call('generate');
+      expect(result.code).toBe(0);
+      expect(result.out).toContain('mini: 2 file(s) written');
+      expect(generate).toHaveBeenCalledTimes(1);
+      expect(preview).not.toHaveBeenCalled();
+    } finally { preview.mockRestore(); generate.mockRestore(); }
+  });
   it('generates, checks staleness and applies a project template override', async () => {
     const h = harness();
     expect((await h.call('init', '--targets', 'mini')).code).toBe(0);
