@@ -10,4 +10,6 @@ export * from "./plugin-system/plugin-interface.js";
 export * from "./plugin-system/plugin-loader.js";
 export * from "./plugin-system/plugin-discovery.js";
 
+export * from "./naming/index.js";
+
 export * from "./types.js";

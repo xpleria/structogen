@@ -97,6 +97,7 @@ function registerIpcHandlers(): void {
     return {
       success: false,
       outputFiles: [],
+      diagnostics: [],
       errors: ['Core engine not yet implemented.'],
     };
   });
