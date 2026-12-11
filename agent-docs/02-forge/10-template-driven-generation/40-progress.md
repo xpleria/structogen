@@ -12,11 +12,11 @@
 | --- | --- | --- |
 | 0 design | merged | Orchestrator-authored design and defaulted decisions. |
 | 1 core-skeleton | merged | Schema model types, naming, Vitest, liquidjs/picomatch; `FileSystem.isDirectory` + `MemoryFileSystem` in `feature/fs-isdirectory`. |
-| 2a schema-parser | merged | `eb1921e`; gaps closed in `fix/schema-parser-gaps` (`15c73e4`). |
-| 2b template-engine | merged | `6e32817`. Manifest, layered resolver, renderer, filters, eject. |
-| — ipc-contract | merged | `2e885cc`. Renderer↔main contract in `common/src/ipc-api.ts`. |
-| 3 engine-pipeline | merged | `27bb1e5`. Engine, project loader, plugins, render context. |
-| — shared fixtures | merged | `40181e9`. `test/fixtures/shop`, `test/support/golden.ts`. |
+| 2a schema-parser | merged | gaps closed in `fix/schema-parser-gaps`. |
+| 2b template-engine | merged | Manifest, layered resolver, renderer, filters, eject. |
+| — ipc-contract | merged | Renderer↔main contract in `common/src/ipc-api.ts`. |
+| 3 engine-pipeline | merged | Engine, project loader, plugins, render context. |
+| — shared fixtures | merged | `test/fixtures/shop`, `test/support/golden.ts`. |
 | 4a builtin-sets-1 | merged | csharp, typescript, javascript. |
 | 4b builtin-sets-2 | merged | python, java, cpp. |
 | 5 cli | merged | init, generate (dry-run/check), validate, templates list/show/eject, plugins list. |
@@ -59,6 +59,6 @@
 
 ## Open items
 
-- Pushing to `github.com/xpleria/structogen` needs a GitHub credential on the build machine (none stored as of 2026-12-11); all merges are local until then. CI has therefore not run.
-- Finished worktrees under `../structogen-wt/` and merged branches await cleanup (removal needs owner approval).
-- Defaulted decisions in [30-defaulted-decisions.md](30-defaulted-decisions.md) await owner confirmation.
+- Pushed to `origin/main` on 2026-12-11 (local commits rewritten to the GitHub noreply email first); CI results to be checked.
+- Worktrees unregistered and merged branches deleted; leftover folder `../structogen-wt/` (node_modules) awaits owner approval to delete.
+- P-002 (LiquidJS) approved by the owner; the other defaulted decisions in [30-defaulted-decisions.md](30-defaulted-decisions.md) await confirmation.
