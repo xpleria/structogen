@@ -41,7 +41,7 @@
 {{ standard }}
 {% endif -%}
 {% if type.imports.size > 0 -%}
-{% for name in type.imports -%}
-#include "{{ name | snake_case }}{{ set.fileExtension }}"
+{% for ref in type.references -%}
+#include "{{ ref.file }}{{ set.fileExtension }}"
 {% endfor %}
 {% endif -%}

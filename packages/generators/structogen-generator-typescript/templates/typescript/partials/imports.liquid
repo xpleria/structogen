@@ -1,13 +1,9 @@
 {%- comment -%}
   `import type` line per referenced type, then a blank line when there is any.
 {%- endcomment -%}
-{%- for name in type.imports -%}
-  {%- for other in types -%}
-    {%- if other.names.type == name -%}
-import type { {{ name }} } from "./{{ other.names.file }}{{ options.importExtension }}";
-{% endif -%}
-  {%- endfor -%}
-{%- endfor -%}
+{%- for ref in type.references -%}
+import type { {{ ref.name }} } from "./{{ ref.file }}{{ options.importExtension }}";
+{% endfor -%}
 {%- if type.imports.size > 0 -%}
 
 {% endif -%}

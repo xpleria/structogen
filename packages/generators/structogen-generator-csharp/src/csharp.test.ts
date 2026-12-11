@@ -139,6 +139,11 @@ function dotnet(files: Files, opts: { nullable: boolean; exe: boolean; program?:
 }
 
 describe("csharp template set", () => {
+  it("initializes enum defaults", async () => {
+    const schema = JSON.stringify({ title: "Ticket", type: "object", properties: { status: { type: "string", enum: ["pending", "done"], default: "pending" } } });
+    const r = await render({}, { "schemas/ticket.json": schema });
+    expect(fileOf(r, "Ticket.cs")).toContain("TicketStatus.Pending");
+  });
   it("matches the golden files for the shop fixture", async () => {
     expectGolden(await renderFixture({ target: "csharp", plugins: [plugin] }), goldenDir, "generated/csharp");
   });
