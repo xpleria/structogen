@@ -23,6 +23,8 @@ export const SCHEMA_DIAGNOSTIC_CODES: Record<string, string> = {
   SG2002: 'Type name collision',
   SG2003: 'Ignored keyword',
   SG2004: 'Unsupported enum values',
+  SG2005: 'Enum member identifier collision',
+  SG2006: 'Property identifier collision',
 };
 type Obj = Record<string, unknown>;
 type Doc = {

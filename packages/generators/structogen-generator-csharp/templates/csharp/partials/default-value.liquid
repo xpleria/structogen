@@ -21,13 +21,8 @@
       {%- endif -%}
     {%- endif -%}
   {%- elsif ref.kind == 'named' -%}
-    {%- assign target = types | where: 'name', ref.name | first -%}
-    {%- if target.kind == 'enum' -%}
-      {%- for v in target.values -%}
-        {%- if v.value == p.default -%}
-          {%- capture defaultExpr -%}{{ target.names.type }}.{{ v.identifier }}{%- endcapture -%}
-        {%- endif -%}
-      {%- endfor -%}
+    {%- if p.defaultEnumMember != nil -%}
+      {%- capture defaultExpr -%}{{ p.baseType }}.{{ p.defaultEnumMember }}{%- endcapture -%}
     {%- endif -%}
   {%- else -%}
     {%- assign literal = p.default | json -%}

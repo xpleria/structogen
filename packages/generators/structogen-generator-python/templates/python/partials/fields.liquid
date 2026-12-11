@@ -6,7 +6,7 @@
 {% for p in type.properties -%}
 {% assign without_default = false -%}
 {% if p.required -%}
-{% if p.default == nil or p.isNamed -%}
+{% if p.defaultEnumMember == nil and p.default == nil or p.isNamed and p.defaultEnumMember == nil -%}
 {% assign without_default = true -%}
 {% endif -%}
 {% endif -%}

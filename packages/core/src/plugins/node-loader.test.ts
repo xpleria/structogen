@@ -112,6 +112,16 @@ describe("discoverPlugins / loadProjectPlugins", () => {
     ]);
   });
 
+  it("an explicit empty plugin list disables project and user discovery", async () => {
+    const r = await loadProjectPlugins({
+      fileSystem: real,
+      projectDir: path.join(dir, "project").replace(/\\/g, "/"),
+      userPluginDir: path.join(dir, "user-plugins").replace(/\\/g, "/"),
+      explicit: [],
+    });
+    expect(r).toEqual({ plugins: [], diagnostics: [] });
+  });
+
   it("explicit plugins disable discovery; failures stay errors", async () => {
     const r = await loadProjectPlugins({
       fileSystem: real,

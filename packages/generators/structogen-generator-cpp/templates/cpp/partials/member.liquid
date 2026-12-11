@@ -9,7 +9,7 @@
 {% include 'partials/default', p: p -%}
 {% endcapture -%}
 {% assign init = '' -%}
-{% if initializer != blank and p.nullable == false and p.isNamed == false -%}
+{% if initializer != blank and p.nullable == false -%}
 {% assign init = initializer | prepend: ' = ' -%}
 {% endif -%}
 {% assign deprecated = '' -%}
