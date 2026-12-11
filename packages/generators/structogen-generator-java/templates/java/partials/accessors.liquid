@@ -1,0 +1,32 @@
+{% comment -%}
+  Getter and setter of a property. Parameter: p. Accessor names derive from the escaped
+  identifier, so a property called `class` yields getClass_() instead of clashing with
+  Object.getClass().
+{% endcomment -%}
+{% capture java_type -%}
+{% include 'partials/type', p: p -%}
+{% endcapture -%}
+{% assign stem = p.identifier | pascal_case -%}
+{% assign last = p.identifier | slice: -1 -%}
+{% if last == '_' -%}
+{% assign stem = stem | append: '_' -%}
+{% endif -%}
+{% assign getter = 'get' | append: stem -%}
+{% if java_type == 'boolean' -%}
+{% assign getter = 'is' | append: stem -%}
+{% endif -%}
+{% include 'partials/javadoc', text: p.description, deprecated: p.deprecated, indent: 4 -%}
+{% if p.deprecated -%}
+    @Deprecated
+{% endif -%}
+    public {{ java_type }} {{ getter }}() {
+        return {{ p.identifier }};
+    }
+
+{% if p.deprecated -%}
+{% include 'partials/javadoc', text: nil, deprecated: true, indent: 4 -%}
+    @Deprecated
+{% endif -%}
+    public void set{{ stem }}({{ java_type }} {{ p.identifier }}) {
+        this.{{ p.identifier }} = {{ p.identifier }};
+    }

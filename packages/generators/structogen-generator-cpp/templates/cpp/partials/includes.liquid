@@ -1,0 +1,47 @@
+{% comment -%}
+  #include block of a struct header: standard headers the member types use, then the
+  headers of the other generated types. Generated headers are named after the snake_case
+  type name (the `file` naming of the manifest).
+{% endcomment -%}
+{% assign probe = '' -%}
+{% for p in type.properties -%}
+{% capture member_type -%}
+{% include 'partials/member-type', p: p -%}
+{% endcapture -%}
+{% assign probe = probe | append: ' ' | append: member_type -%}
+{% endfor -%}
+{% for n in type.imports -%}
+{% assign probe = probe | replace: n, '' -%}
+{% endfor -%}
+{% assign probe = probe | replace: type.names.type, '' -%}
+{% capture standard -%}
+{% if probe contains 'std::any' -%}
+#include <any>
+{% endif -%}
+{% if probe contains 'std::int' -%}
+#include <cstdint>
+{% endif -%}
+{% if probe contains 'std::map<' -%}
+#include <map>
+{% endif -%}
+{% if probe contains 'std::shared_ptr<' -%}
+#include <memory>
+{% endif -%}
+{% if probe contains 'std::optional<' -%}
+#include <optional>
+{% endif -%}
+{% if probe contains 'std::string' -%}
+#include <string>
+{% endif -%}
+{% if probe contains 'std::vector<' -%}
+#include <vector>
+{% endif -%}
+{% endcapture -%}
+{% if standard != blank -%}
+{{ standard }}
+{% endif -%}
+{% if type.imports.size > 0 -%}
+{% for name in type.imports -%}
+#include "{{ name | snake_case }}{{ set.fileExtension }}"
+{% endfor %}
+{% endif -%}

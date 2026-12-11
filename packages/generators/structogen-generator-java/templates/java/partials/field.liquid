@@ -1,0 +1,27 @@
+{% comment -%}
+  Private field of a POJO. Parameter: p. The schema default becomes the initializer for
+  strings, booleans and numbers; the JSON name is kept by @JsonProperty (option `jackson`).
+{% endcomment -%}
+{% capture java_type -%}
+{% include 'partials/type', p: p -%}
+{% endcapture -%}
+{% assign init = '' -%}
+{% if p.default != nil and p.isNamed == false and p.format == nil -%}
+{% case p.typeRef.name -%}
+{% when 'string' -%}
+{% assign init = p.default | quote | prepend: ' = ' -%}
+{% when 'boolean' -%}
+{% assign init = p.default | append: '' | prepend: ' = ' -%}
+{% when 'integer' -%}
+{% assign init = p.default | append: '' | prepend: ' = ' -%}
+{% when 'number' -%}
+{% assign init = p.default | append: 'd' | prepend: ' = ' -%}
+{% endcase -%}
+{% endif -%}
+{% if p.format == 'int64' and p.default != nil -%}
+{% assign init = p.default | append: 'L' | prepend: ' = ' -%}
+{% endif -%}
+{% if options.jackson -%}
+    @JsonProperty({{ p.name | quote }})
+{% endif -%}
+    private {{ java_type }} {{ p.identifier }}{{ init }};

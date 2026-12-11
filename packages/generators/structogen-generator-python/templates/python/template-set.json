@@ -1,0 +1,88 @@
+{
+  "name": "python",
+  "displayName": "Python",
+  "extends": null,
+  "fileExtension": ".py",
+  "newline": "lf",
+  "options": {
+    "optionalAsNullable": true
+  },
+  "naming": {
+    "type": "pascal",
+    "property": "snake",
+    "enumMember": "constant",
+    "file": "snake"
+  },
+  "reservedWords": [
+    "False",
+    "None",
+    "True",
+    "and",
+    "as",
+    "assert",
+    "async",
+    "await",
+    "break",
+    "class",
+    "continue",
+    "def",
+    "del",
+    "elif",
+    "else",
+    "except",
+    "finally",
+    "for",
+    "from",
+    "global",
+    "if",
+    "import",
+    "in",
+    "is",
+    "lambda",
+    "nonlocal",
+    "not",
+    "or",
+    "pass",
+    "raise",
+    "return",
+    "try",
+    "while",
+    "with",
+    "yield"
+  ],
+  "escapeIdentifier": "{{ name }}_",
+  "typeMap": {
+    "string": "str",
+    "integer": "int",
+    "number": "float",
+    "boolean": "bool",
+    "any": "Any",
+    "string:date-time": "datetime",
+    "string:date": "date",
+    "string:time": "time",
+    "string:uuid": "UUID"
+  },
+  "typeExpressions": {
+    "named": "{{ name }}",
+    "array": "List[{{ items }}]",
+    "map": "Dict[str, {{ values }}]",
+    "nullable": "Optional[{{ type }}]"
+  },
+  "outputs": [
+    {
+      "template": "class",
+      "for": "object",
+      "path": "{{ type.names.file }}{{ set.fileExtension }}"
+    },
+    {
+      "template": "enum",
+      "for": "enum",
+      "path": "{{ type.names.file }}{{ set.fileExtension }}"
+    },
+    {
+      "template": "init",
+      "for": "once",
+      "path": "__init__{{ set.fileExtension }}"
+    }
+  ]
+}

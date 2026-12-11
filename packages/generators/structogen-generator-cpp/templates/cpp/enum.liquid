@@ -1,0 +1,74 @@
+{% include 'header' -%}
+{% assign base = 'int' -%}
+{% for v in type.values -%}
+{% assign text = v.value | append: '' -%}
+{% if v.isString -%}
+{% assign base = 'string' -%}
+{% elsif base == 'int' and text contains '.' -%}
+{% assign base = 'double' -%}
+{% endif -%}
+{% endfor -%}
+{% assign enum_name = type.names.type -%}
+{% assign function_prefix = type.names.snake -%}
+#pragma once
+
+{% if base == 'int' -%}
+#include <cstdint>
+{% else -%}
+#include <stdexcept>
+{% if base == 'string' -%}
+#include <string>
+{% endif -%}
+{% endif -%}
+
+{% if options.namespace != blank -%}
+namespace {{ options.namespace }} {
+
+{% endif -%}
+{% include 'partials/doc', text: type.description, indent: 0 -%}
+{% if base == 'int' -%}
+enum class {{ enum_name }} : std::int32_t {
+{% for v in type.values -%}
+    {{ v.identifier }} = {{ v.value }},
+{% endfor -%}
+};
+{% else -%}
+enum class {{ enum_name }} {
+{% for v in type.values -%}
+    {{ v.identifier }},
+{% endfor -%}
+};
+
+{% if base == 'string' -%}
+{% assign to_name = 'to_string' -%}
+{% assign value_type = 'std::string' -%}
+{% assign parameter = 'const std::string&' -%}
+{% else -%}
+{% assign to_name = 'to_double' -%}
+{% assign value_type = 'double' -%}
+{% assign parameter = 'double' -%}
+{% endif -%}
+/// Returns the JSON value of `value`.
+inline {{ value_type }} {{ to_name }}({{ enum_name }} value) {
+    switch (value) {
+{% for v in type.values -%}
+        case {{ enum_name }}::{{ v.identifier }}:
+            return {{ v.value | quote }};
+{% endfor -%}
+    }
+    throw std::invalid_argument("Unknown {{ enum_name }} value");
+}
+
+/// Parses the JSON value `value`; throws std::invalid_argument when it is not a member.
+inline {{ enum_name }} {{ function_prefix }}_from_{{ base }}({{ parameter }} value) {
+{% for v in type.values -%}
+    if (value == {{ v.value | quote }}) {
+        return {{ enum_name }}::{{ v.identifier }};
+    }
+{% endfor -%}
+    throw std::invalid_argument("Unknown {{ enum_name }} value");
+}
+{% endif -%}
+{% if options.namespace != blank %}
+}  // namespace {{ options.namespace }}
+{% endif -%}

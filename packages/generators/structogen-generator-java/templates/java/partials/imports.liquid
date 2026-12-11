@@ -1,0 +1,38 @@
+{% comment -%}
+  Import block of a class: Jackson (option `jackson`) and the java.* types the property
+  types use. Generated types live in the same package and need no import.
+{% endcomment -%}
+{% assign probe = '' -%}
+{% for p in type.properties -%}
+{% assign probe = probe | append: ' ' | append: p.type -%}
+{% endfor -%}
+{% for n in type.imports -%}
+{% assign probe = probe | replace: n, '' -%}
+{% endfor -%}
+{% assign probe = probe | replace: type.names.type, '' -%}
+{% capture imports -%}
+{% if options.jackson and type.properties.size > 0 -%}
+import com.fasterxml.jackson.annotation.JsonProperty;
+{% endif -%}
+{% if probe contains 'LocalDate' -%}
+import java.time.LocalDate;
+{% endif -%}
+{% if probe contains 'LocalTime' -%}
+import java.time.LocalTime;
+{% endif -%}
+{% if probe contains 'OffsetDateTime' -%}
+import java.time.OffsetDateTime;
+{% endif -%}
+{% if probe contains 'List<' -%}
+import java.util.List;
+{% endif -%}
+{% if probe contains 'Map<' -%}
+import java.util.Map;
+{% endif -%}
+{% if probe contains 'UUID' -%}
+import java.util.UUID;
+{% endif -%}
+{% endcapture -%}
+{% if imports != blank -%}
+{{ imports }}
+{% endif -%}
