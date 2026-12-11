@@ -1,0 +1,8 @@
+{
+  "name": "mini",
+  "fileExtension": ".txt",
+  "naming": { "file": "kebab" },
+  "outputs": [
+    { "template": "type", "for": "type", "path": "{{ type.names.file }}{{ set.fileExtension }}" }
+  ]
+}
