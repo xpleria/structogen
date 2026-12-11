@@ -1,0 +1,14 @@
+{%- comment -%}
+  Whether the C# type of `p` is a value type. Renders nothing; sets `isValueType`.
+  Only needed to decide where `?` is legal when nullableReferenceTypes is off.
+{%- endcomment -%}
+{%- assign valueTypes = 'int,long,short,byte,sbyte,uint,ulong,ushort,double,float,decimal,bool,char,Guid,DateTimeOffset,DateTime,DateOnly,TimeOnly,TimeSpan,JsonElement' | split: ',' -%}
+{%- assign isValueType = false -%}
+{%- if valueTypes contains p.baseType -%}
+  {%- assign isValueType = true -%}
+{%- elsif p.typeRef.kind == 'named' -%}
+  {%- assign target = types | where: 'name', p.typeRef.name | first -%}
+  {%- if target.kind == 'enum' -%}
+    {%- assign isValueType = true -%}
+  {%- endif -%}
+{%- endif -%}

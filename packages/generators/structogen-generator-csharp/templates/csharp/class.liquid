@@ -1,0 +1,16 @@
+{% include 'header' -%}
+{% capture body -%}
+{% for p in type.properties -%}
+{% include 'partials/property' -%}
+{% endfor -%}
+{% endcapture -%}
+#nullable {% if options.nullableReferenceTypes %}enable{% else %}disable{% endif %}
+
+{% include 'partials/usings' -%}
+namespace {{ options.namespace }};
+
+{% include 'partials/doc-comment', pad: '', description: type.description -%}
+public class {{ type.names.type }}
+{
+{{ body -}}
+}

@@ -1,0 +1,17 @@
+{%- comment -%}
+  Type expression (without `| null`) of property `p`, where generated object types are
+  referenced through their `<Name>{{ suffix }}` typedef (`Init` or `Json`).
+{%- endcomment -%}
+{%- include 'partials/ref-info' -%}
+{%- assign out = p.baseType -%}
+{%- if leafClass != '' -%}
+  {%- assign leafType = leafClass | append: suffix -%}
+  {%- if shape == 'array' -%}
+    {%- assign out = leafType | append: '[]' -%}
+  {%- elsif shape == 'map' -%}
+    {%- capture out -%}Record<string, {{ leafType }}>{%- endcapture -%}
+  {%- else -%}
+    {%- assign out = leafType -%}
+  {%- endif -%}
+{%- endif -%}
+{{ out -}}

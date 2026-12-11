@@ -1,0 +1,47 @@
+{
+  "name": "javascript",
+  "displayName": "JavaScript (ES modules, JSDoc)",
+  "extends": null,
+  "fileExtension": ".js",
+  "newline": "lf",
+  "options": {
+    "importExtension": ".js"
+  },
+  "naming": {
+    "type": "pascal",
+    "property": "camel",
+    "enumMember": "constant",
+    "file": "kebab"
+  },
+  "reservedWords": [
+    "constructor",
+    "toJSON",
+    "toString",
+    "valueOf",
+    "hasOwnProperty",
+    "__proto__"
+  ],
+  "escapeIdentifier": "{{ name }}_",
+  "typeMap": {
+    "string": "string",
+    "integer": "number",
+    "number": "number",
+    "boolean": "boolean",
+    "any": "unknown",
+    "string:date-time": "string",
+    "string:date": "string",
+    "string:uuid": "string",
+    "integer:int64": "number"
+  },
+  "typeExpressions": {
+    "named": "{{ name }}",
+    "array": "{{ items }}[]",
+    "map": "Record<string, {{ values }}>",
+    "nullable": "{{ type }} | null"
+  },
+  "outputs": [
+    { "template": "class", "for": "object", "path": "{{ type.names.file }}{{ set.fileExtension }}" },
+    { "template": "enum", "for": "enum", "path": "{{ type.names.file }}{{ set.fileExtension }}" },
+    { "template": "index", "for": "once", "path": "index{{ set.fileExtension }}" }
+  ]
+}

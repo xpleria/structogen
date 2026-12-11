@@ -1,0 +1,8 @@
+{% include 'header' -%}
+{% include 'partials/imports' -%}
+{% include 'partials/doc-comment', description: type.description -%}
+export interface {{ type.names.type }} {
+{% for p in type.properties -%}
+{% include 'partials/property' -%}
+{% endfor -%}
+}

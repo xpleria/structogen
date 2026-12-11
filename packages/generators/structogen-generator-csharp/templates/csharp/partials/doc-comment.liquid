@@ -1,0 +1,12 @@
+{%- comment -%}
+  XML documentation comment. Inputs: description, pad (indentation, optional).
+  Renders nothing without a description; otherwise ends with a newline.
+{%- endcomment -%}
+{%- if description != blank -%}
+{%- assign pad = pad | default: '' -%}
+{%- assign prefix = pad | append: '/// ' -%}
+{%- assign text = description | replace: '&', '&amp;' | replace: '<', '&lt;' | replace: '>', '&gt;' -%}
+{{ pad }}/// <summary>
+{{ text | comment: prefix }}
+{{ pad }}/// </summary>
+{% endif -%}

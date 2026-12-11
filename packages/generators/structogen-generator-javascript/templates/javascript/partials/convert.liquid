@@ -1,0 +1,56 @@
+{%- comment -%}
+  Expression converting `src` (a source expression) for property `p`. Inputs: src, mode:
+    init     - constructor input to instance value (builds nested instances, copies arrays/maps, applies defaults)
+    fromJson - JSON value to constructor input
+    toJson   - instance value to JSON value
+{%- endcomment -%}
+{%- include 'partials/ref-info' -%}
+{%- assign conv = src -%}
+{%- if leafClass != '' -%}
+  {%- if mode == 'init' -%}
+    {%- assign fn = leafClass | append: '.from' -%}
+  {%- else -%}
+    {%- assign fn = leafClass | append: '.fromJSON' -%}
+  {%- endif -%}
+  {%- if mode == 'toJson' -%}
+    {%- assign one = 'value.toJSON()' -%}
+  {%- else -%}
+    {%- capture one -%}{{ fn }}(value){%- endcapture -%}
+  {%- endif -%}
+  {%- if shape == 'named' -%}
+    {%- if mode == 'toJson' -%}
+      {%- capture conv -%}{{ src }}.toJSON(){%- endcapture -%}
+    {%- else -%}
+      {%- capture conv -%}{{ fn }}({{ src }}){%- endcapture -%}
+    {%- endif -%}
+  {%- elsif shape == 'array' -%}
+    {%- if mode == 'toJson' -%}
+      {%- capture conv -%}{{ src }}.map((value) => value.toJSON()){%- endcapture -%}
+    {%- else -%}
+      {%- capture conv -%}{{ src }}.map({{ fn }}){%- endcapture -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- capture conv -%}Object.fromEntries(Object.entries({{ src }}).map(([key, value]) => [key, {{ one }}])){%- endcapture -%}
+  {%- endif -%}
+{%- elsif mode == 'init' and shape == 'array' -%}
+  {%- capture conv -%}[...{{ src }}]{%- endcapture -%}
+{%- elsif mode == 'init' and shape == 'map' -%}
+  {%- capture conv -%}{ ...{{ src }} }{%- endcapture -%}
+{%- endif -%}
+{%- assign optional = true -%}
+{%- if p.required and p.nullable == false -%}
+  {%- assign optional = false -%}
+{%- endif -%}
+{%- assign result = conv -%}
+{%- if mode == 'init' and useDefault -%}
+  {%- if conv != src -%}
+    {%- capture result -%}{{ src }} ? {{ conv }} : {{ p.default | json }}{%- endcapture -%}
+  {%- elsif p.nullable -%}
+    {%- capture result -%}{{ src }} === undefined ? {{ p.default | json }} : {{ src }}{%- endcapture -%}
+  {%- else -%}
+    {%- capture result -%}{{ src }} ?? {{ p.default | json }}{%- endcapture -%}
+  {%- endif -%}
+{%- elsif conv != src and optional -%}
+  {%- capture result -%}{{ src }} ? {{ conv }} : {{ src }}{%- endcapture -%}
+{%- endif -%}
+{{ result -}}
