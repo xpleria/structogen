@@ -25,6 +25,7 @@ export default defineConfig({
   test: {
     include: [
       "packages/{common,utils,core,cli}/src/**/*.test.ts",
+      "packages/desktop/electron/**/*.test.ts",
       "packages/generators/*/src/**/*.test.ts",
       "test/**/*.test.ts",
     ],
