@@ -12,10 +12,13 @@
   },
   "dependencies": {
     "@xpleria/structogen-common": "workspace:*",
-    "@xpleria/structogen-utils": "workspace:*"
+    "@xpleria/structogen-utils": "workspace:*",
+    "liquidjs": "^10.31.0",
+    "picomatch": "^4.0.7"
   },
   "devDependencies": {
     "@types/node": "^25.6.2",
+    "@types/picomatch": "^4.0.3",
     "rimraf": "^6.0.1",
     "typescript": "^5.9.2"
   }
