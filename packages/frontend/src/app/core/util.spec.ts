@@ -1,4 +1,4 @@
-import { buildFileTree, flattenTree, formatDiagnostic, formatLocation, sortDiagnostics, relativeTo, baseName, dirName, joinPath, severityIcon } from './util';
+import { buildFileTree, flattenTree, formatDiagnostic, formatLocation, sortDiagnostics, relativeTo, baseName, dirName, joinPath, severityIcon, trimTrailingSlashes } from './util';
 import { parseOptionsJson } from '../ui/targets-view';
 
 describe('buildFileTree', () => {
@@ -71,5 +71,18 @@ describe('parseOptionsJson', () => {
     expect(parseOptionsJson('  ').value).toEqual({});
     expect(parseOptionsJson('[1]').error).toMatch(/object/);
     expect(parseOptionsJson('{').error).toBeTruthy();
+  });
+});
+
+describe('trimTrailingSlashes', () => {
+  it('strips only trailing slashes, in linear time', () => {
+    expect(trimTrailingSlashes('a/b///')).toBe('a/b');
+    expect(trimTrailingSlashes('/a/b')).toBe('/a/b');
+    expect(trimTrailingSlashes('///')).toBe('');
+    expect(relativeTo('C:/proj///', 'C:/proj/x.ts')).toBe('x.ts');
+    const hostile = '/'.repeat(200_000) + 'x';
+    const t0 = Date.now();
+    expect(trimTrailingSlashes(hostile)).toBe(hostile);
+    expect(Date.now() - t0).toBeLessThan(200);
   });
 });

@@ -20,9 +20,16 @@ export function joinPath(...parts: string[]): string {
   return normalizePath(parts.join('/')).replace(/(?<!^|:)\/{2,}/g, '/');
 }
 
+/** Strips trailing '/' characters. A loop, not /\/+$/, which backtracks polynomially (CodeQL js/polynomial-redos). */
+export function trimTrailingSlashes(p: string): string {
+  let end = p.length;
+  while (end > 0 && p.charCodeAt(end - 1) === 47 /* '/' */) end--;
+  return p.slice(0, end);
+}
+
 /** Path of `file` relative to `dir` when it lies inside; otherwise `file` unchanged. */
 export function relativeTo(dir: string, file: string): string {
-  const d = normalizePath(dir).replace(/\/+$/, '') + '/';
+  const d = trimTrailingSlashes(normalizePath(dir)) + '/';
   const f = normalizePath(file);
   return f.startsWith(d) ? f.slice(d.length) : f;
 }
