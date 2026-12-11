@@ -1,0 +1,21 @@
+{% comment -%}
+  C++ type of a member. A property with a usable default (and not nullable) is a plain T
+  with an initializer; other optional properties are std::optional<T>.
+  A member that refers to its own struct directly cannot be held by value or in
+  std::optional because the struct is still incomplete; it becomes std::shared_ptr<T>,
+  null meaning absent. Parameter: p.
+{% endcomment -%}
+{% capture initializer -%}
+{% include 'partials/default', p: p -%}
+{% endcapture -%}
+{% assign member_type = p.type -%}
+{% if p.baseType == 'std::any' -%}
+{% assign member_type = p.baseType -%}
+{% endif -%}
+{% if initializer != blank and p.nullable == false -%}
+{% assign member_type = p.baseType -%}
+{% endif -%}
+{% if p.isNamed and p.baseType == type.names.type -%}
+{% assign member_type = p.baseType | prepend: 'std::shared_ptr<' | append: '>' -%}
+{% endif -%}
+{{ member_type -}}

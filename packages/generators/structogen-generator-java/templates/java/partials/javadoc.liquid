@@ -1,0 +1,28 @@
+{% comment -%}
+  Javadoc comment, indented by `indent` spaces; renders nothing when there is neither a
+  description nor a deprecation. Parameters: text, deprecated, indent.
+{% endcomment -%}
+{% assign pad = indent | default: 0 -%}
+{% assign body = text | default: '' | replace: '*/', '*&#47;' -%}
+{% capture nl %}
+{% endcapture -%}
+{% assign multiline = body contains nl -%}
+{% if body != blank or deprecated -%}
+{% capture block -%}
+{% if multiline or deprecated -%}
+/**
+{% if body != blank -%}
+{{ body | comment: ' * ' }}
+{% endif -%}
+{% if deprecated -%}
+{% if body != blank %} *
+{% endif -%}
+ * @deprecated Marked as deprecated in the schema.
+{% endif -%}
+ */
+{% else -%}
+/** {{ body }} */
+{% endif -%}
+{% endcapture -%}
+{{ block | indent: pad -}}
+{% endif -%}

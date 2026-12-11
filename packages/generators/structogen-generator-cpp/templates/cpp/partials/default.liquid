@@ -1,0 +1,13 @@
+{% comment -%}
+  C++ initializer literal of a property default, or nothing. Only string, boolean and
+  numeric defaults are applied; defaults of containers and generated types are not.
+  Parameter: p.
+{% endcomment -%}
+{% if p.default != nil and p.isNamed == false and p.isArray == false and p.isMap == false -%}
+{% case p.typeRef.name -%}
+{% when 'string' -%}
+{{ p.default | quote -}}
+{% when 'boolean', 'integer', 'number' -%}
+{{ p.default | append: '' -}}
+{% endcase -%}
+{% endif -%}

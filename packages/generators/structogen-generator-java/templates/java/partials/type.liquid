@@ -1,0 +1,19 @@
+{% comment -%}
+  Java type of a property. Optional and nullable properties keep the boxed type (Integer,
+  Boolean, ...); required, non-null numbers and booleans use the primitive.
+  Parameter: p.
+{% endcomment -%}
+{% assign java_type = p.baseType -%}
+{% if p.required and p.nullable == false -%}
+{% case p.baseType -%}
+{% when 'Integer' -%}
+{% assign java_type = 'int' -%}
+{% when 'Long' -%}
+{% assign java_type = 'long' -%}
+{% when 'Double' -%}
+{% assign java_type = 'double' -%}
+{% when 'Boolean' -%}
+{% assign java_type = 'boolean' -%}
+{% endcase -%}
+{% endif -%}
+{{ java_type -}}
