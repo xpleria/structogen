@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { Configuration } from 'webpack';
 
 import { rules } from './webpack.rules';
@@ -11,7 +12,19 @@ export const mainConfig: Configuration = {
   entry: './electron/main.ts',
   // Put your normal webpack config below here
   module: {
-    rules,
+    // Generators locate their templates via `new URL('../templates/x', import.meta.url)`; do not
+    // let webpack treat that as an asset to bundle. The templates ship as app resources instead
+    // (see forge.config.ts) and main.ts rewrites the set directories.
+    parser: { javascript: { url: false } },
+    rules: [
+      {
+        // Keep core's plugin loader a real runtime `import()` (user plugins live outside the bundle).
+        test: /[\\/]core[\\/]dist[\\/]plugins[\\/]node-loader\.js$/,
+        enforce: 'pre',
+        use: path.resolve(__dirname, 'webpack.native-import-loader.js'),
+      },
+      ...rules,
+    ],
   },
   plugins,
   resolve: {

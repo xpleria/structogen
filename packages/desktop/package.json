@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "clean": "rimraf dist .webpack out src/renderer",
+    "clean": "rimraf dist .webpack out .staging src/renderer",
     "dev": "electron-forge start",
     "dist": "electron-forge package",
     "lint": "eslint --ext .ts,.tsx .",
@@ -46,7 +46,14 @@
     "webpack": "^5.103.0"
   },
   "dependencies": {
+    "@xpleria/structogen-common": "workspace:*",
     "@xpleria/structogen-core": "workspace:*",
+    "@xpleria/structogen-generator-cpp": "workspace:*",
+    "@xpleria/structogen-generator-csharp": "workspace:*",
+    "@xpleria/structogen-generator-java": "workspace:*",
+    "@xpleria/structogen-generator-javascript": "workspace:*",
+    "@xpleria/structogen-generator-python": "workspace:*",
+    "@xpleria/structogen-generator-typescript": "workspace:*",
     "@xpleria/structogen-utils": "workspace:*",
     "@xpleria/structogen-frontend": "workspace:*",
     "electron-squirrel-startup": "^1.0.1",

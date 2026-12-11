@@ -90,3 +90,6 @@ typings/
 
 # Electron-Forge
 out/
+
+# Staged built-in templates (forge prePackage hook)
+.staging/
