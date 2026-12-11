@@ -16,4 +16,8 @@ export class IPCFileSystem implements FileSystem {
   readDir(path: string): Promise<string[]> {
     return window.structogen.readDir(path);
   }
+
+  async isDirectory(path: string): Promise<boolean> {
+    return (await window.structogen.invoke('fs:isDirectory', path)) === true;
+  }
 }

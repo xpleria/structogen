@@ -91,6 +91,14 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('fs:readDir', async (_event, dirPath: string) => fs.readdir(dirPath));
 
+  ipcMain.handle('fs:isDirectory', async (_event, dirPath: string) => {
+    try {
+      return (await fs.stat(dirPath)).isDirectory();
+    } catch {
+      return false;
+    }
+  });
+
   ipcMain.handle('core:generate', async (_event, options: GenerateOptions): Promise<GenerateResult> => {
     void options;
 

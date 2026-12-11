@@ -25,4 +25,12 @@ export class NodeFileSystem implements FileSystem {
   readDir(p: string): Promise<string[]> {
     return fs.readdir(p);
   }
+
+  async isDirectory(p: string): Promise<boolean> {
+    try {
+      return (await fs.stat(p)).isDirectory();
+    } catch {
+      return false;
+    }
+  }
 }
