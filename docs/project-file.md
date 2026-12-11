@@ -71,7 +71,7 @@ Option names are defined by each template set (see the generator READMEs and `st
 | CLI `-s`, `-o`, `--to`, `-p`, `--dir`, `validate` schema arguments | The current directory. |
 | Generated file paths in output | Relative to the project directory. |
 
-Absolute paths are accepted in `schemas`, `outputDir`, target `outputDir` and `templateDirs`. On Windows, keep schemas and output directories on the same drive as the project. Within a template set, output file paths must be relative and must not escape the target's output directory when normalized (`SG3003`).
+Absolute paths are accepted in `schemas`, `outputDir`, target `outputDir` and `templateDirs`. An output directory on another drive than the project (Windows) is reported as an absolute path. Within a template set, output file paths must be relative and must not escape the target's output directory when normalized (`SG3003`).
 
 ## Schema matching
 

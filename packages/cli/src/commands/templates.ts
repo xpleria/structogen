@@ -35,7 +35,11 @@ export async function eject(ctx: Context, name: string, files: string[], opts: O
     const result = await engine.ejectTemplates(name, dest, files.length ? files : undefined, opts.force, projectFile);
     for (const f of result.written) ctx.out(`Written: ${f}`);
     for (const f of result.skipped) ctx.out(`Skipped: ${f}`);
-    ctx.out('Ejected files in a project template directory override built-ins.');
+    // Only claim an override when the destination is one of the project's active template dirs.
+    const norm = (p: string) => path.resolve(p).replace(/\\/g, '/').toLowerCase();
+    const active = project ? (project.config.templateDirs ?? ['templates']).map((d) => norm(path.resolve(project.projectDir, d))) : [];
+    if (active.includes(norm(dest))) ctx.out('Ejected files in a project template directory override built-ins.');
+    else ctx.out(`Note: ${dest} is not an active template directory of a project; add it to "templateDirs" in structogen.json for these files to take effect.`);
     return 0;
   } catch (e) {
     if (e instanceof TemplateSetError) { ctx.diagnostics(e.diagnostics); return 1; }
