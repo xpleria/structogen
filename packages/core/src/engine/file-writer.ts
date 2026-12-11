@@ -1,33 +1,32 @@
-import path from 'path';
-
+import type { GeneratedFile } from "@xpleria/structogen-common";
 import type { FileSystem } from "@xpleria/structogen-utils";
+import { resolvePath } from "../project/paths.js";
 
-export interface FileWriterOptions {
-  fileSystem: FileSystem;
-  baseDir: string;
+/** Writes files (paths relative to `root`, '/'-separated). FileSystem.writeFile creates parents. */
+export async function writeGeneratedFiles(
+  fs: FileSystem,
+  root: string,
+  files: GeneratedFile[],
+): Promise<void> {
+  for (const file of files) await fs.writeFile(resolvePath(root, file.path), file.content);
 }
 
-export class FileWriter {
-  private readonly fs: FileSystem;
-  private readonly baseDir: string;
-
-  constructor(options: FileWriterOptions) {
-    this.fs = options.fileSystem;
-    this.baseDir = options.baseDir;
+/** Paths whose on-disk content is missing or differs from the rendered content. */
+export async function findStaleFiles(
+  fs: FileSystem,
+  root: string,
+  files: GeneratedFile[],
+): Promise<string[]> {
+  const stale: string[] = [];
+  for (const file of files) {
+    const full = resolvePath(root, file.path);
+    let current: string | undefined;
+    try {
+      current = (await fs.pathExists(full)) ? await fs.readFile(full) : undefined;
+    } catch {
+      current = undefined;
+    }
+    if (current !== file.content) stale.push(file.path);
   }
-
-  async writeFile(relativePath: string, content: string): Promise<void> {
-    const fullPath = path.join(this.baseDir, relativePath);
-    await this.fs.writeFile(fullPath, content);
-  }
-
-  async pathExists(relativePath: string): Promise<boolean> {
-    const fullPath = path.join(this.baseDir, relativePath);
-    return this.fs.pathExists(fullPath);
-  }
-
-  async readDir(relativePath: string): Promise<string[]> {
-    const fullPath = path.join(this.baseDir, relativePath);
-    return this.fs.readDir(fullPath);
-  }
+  return stale;
 }
