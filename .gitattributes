@@ -1,0 +1,5 @@
+# Templates, fixtures and golden files are compared byte for byte: keep LF everywhere.
+*.liquid text eol=lf
+template-set.json text eol=lf
+**/__fixtures__/** text eol=lf
+**/__golden__/** text eol=lf

@@ -1,0 +1,25 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+const pkg = (p: string) => fileURLToPath(new URL(`./packages/${p}`, import.meta.url));
+
+/**
+ * Tests for the Node packages. Workspace packages resolve to their sources, so
+ * `pnpm test` needs no prior build. The Angular frontend keeps its own runner (`ng test`).
+ */
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@xpleria/structogen-common": pkg("common/src/index.ts"),
+      "@xpleria/structogen-utils": pkg("utils/src/index.ts"),
+      "@xpleria/structogen-core": pkg("core/src/index.ts"),
+    },
+  },
+  test: {
+    include: [
+      "packages/{common,utils,core,cli}/src/**/*.test.ts",
+      "packages/generators/*/src/**/*.test.ts",
+    ],
+    environment: "node",
+  },
+});
