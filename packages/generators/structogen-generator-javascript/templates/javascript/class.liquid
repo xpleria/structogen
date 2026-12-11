@@ -1,0 +1,58 @@
+{% include 'header' -%}
+{% include 'partials/imports' -%}
+{% include 'partials/init-typedef' %}
+{% include 'partials/json-typedef' %}
+{% include 'partials/doc-comment', description: type.description -%}
+export class {{ type.names.type }} {
+  /**
+   * @param {{ '{' }}{{ type.names.type }}Init{{ '}' }} init
+   */
+  constructor(init) {
+{% for p in type.properties -%}
+{% include 'partials/documented-assignment' -%}
+{% endfor -%}
+  }
+
+  /**
+   * Returns `value` itself when it already is an instance, otherwise builds one from it.
+   *
+   * @param {{ '{' }}{{ type.names.type }}Init{{ '}' }} value
+   * @returns {{ '{' }}{{ type.names.type }}{{ '}' }}
+   */
+  static from(value) {
+    return value instanceof {{ type.names.type }} ? value : new {{ type.names.type }}(value);
+  }
+
+  /**
+   * Creates an instance from a parsed JSON document.
+   *
+   * @param {{ '{' }}{{ type.names.type }}Json{{ '}' }} json
+   * @returns {{ '{' }}{{ type.names.type }}{{ '}' }}
+   */
+  static fromJSON(json) {
+    return new {{ type.names.type }}({
+{% for p in type.properties -%}
+{% include 'partials/json-key', key: p.name -%}
+{% assign source = 'json' | append: jsonAccess -%}
+{% capture expr %}{% include 'partials/convert', src: source, mode: 'fromJson' %}{% endcapture -%}
+      {{ p.identifier }}: {{ expr }},
+{% endfor -%}
+    });
+  }
+
+  /**
+   * Returns the JSON document shape; called by `JSON.stringify`.
+   *
+   * @returns {{ '{' }}{{ type.names.type }}Json{{ '}' }}
+   */
+  toJSON() {
+    return {
+{% for p in type.properties -%}
+{% include 'partials/json-key', key: p.name -%}
+{% assign source = 'this.' | append: p.identifier -%}
+{% capture expr %}{% include 'partials/convert', src: source, mode: 'toJson' %}{% endcapture -%}
+      {{ jsonKey }}: {{ expr }},
+{% endfor -%}
+    };
+  }
+}

@@ -1,0 +1,31 @@
+{%- comment -%}
+  One auto-property for `p`. Members are separated by a blank line.
+  Optional properties are nullable (option optionalAsNullable) and omitted from the output
+  when null; required ones use the `required` modifier unless they have a default.
+{%- endcomment -%}
+{%- include 'partials/default-value' -%}
+{%- include 'partials/value-type' -%}
+{%- assign member = p.identifier -%}
+{%- if member == type.names.type -%}
+  {%- assign member = member | append: 'Value' -%}
+{%- endif -%}
+{%- assign typeText = p.type -%}
+{%- if p.type != p.baseType -%}
+  {%- if defaultExpr != blank and p.nullable == false -%}
+    {%- assign typeText = p.baseType -%}
+  {%- elsif options.nullableReferenceTypes == false and isValueType == false -%}
+    {%- assign typeText = p.baseType -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if forloop.first == false -%}
+
+{% endif -%}
+{%- include 'partials/doc-comment', pad: '    ', description: p.description -%}
+{% if p.deprecated -%}
+    [Obsolete]
+{% endif -%}
+    [JsonPropertyName({{ p.name | quote }})]
+{% if p.required == false and defaultExpr == blank -%}
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+{% endif -%}
+    public {% if p.required and defaultExpr == blank %}required {% endif %}{{ typeText }} {{ member }} { get; set; }{% if defaultExpr != blank %} = {{ defaultExpr }};{% endif %}

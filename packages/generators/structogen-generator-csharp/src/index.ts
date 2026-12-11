@@ -1,11 +1,12 @@
+import { fileURLToPath } from "node:url";
 import type { StructogenPlugin } from "@xpleria/structogen-core";
 
-/**
- * Built-in plugin for the csharp template set. Template sets are added by the
- * template-set work; until then the plugin registers none.
- */
+/** Built-in plugin: registers the `csharp` template set that ships in `templates/csharp`. */
 export const plugin: StructogenPlugin = {
   name: "@xpleria/structogen-generator-csharp",
+  templateSets: [
+    { name: "csharp", dir: fileURLToPath(new URL("../templates/csharp", import.meta.url)) },
+  ],
 };
 
 export default plugin;

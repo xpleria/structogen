@@ -1,0 +1,13 @@
+{%- comment -%}
+  One interface member for `p`. Documented members are separated by a blank line.
+{%- endcomment -%}
+{%- assign documented = false -%}
+{%- if p.description != blank or p.deprecated or p.default != nil -%}
+  {%- assign documented = true -%}
+{%- endif -%}
+{%- if documented and forloop.first == false -%}
+
+{% endif -%}
+{%- include 'partials/doc-comment', pad: '  ', description: p.description, deprecated: p.deprecated, defaultValue: p.default -%}
+{%- capture key -%}{%- include 'partials/property-key' -%}{%- endcapture -%}
+  {{ key }}{% unless p.required %}?{% endunless %}: {{ p.type }};

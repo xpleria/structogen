@@ -1,0 +1,54 @@
+{
+  "name": "typescript",
+  "displayName": "TypeScript",
+  "extends": null,
+  "fileExtension": ".ts",
+  "newline": "lf",
+  "options": {
+    "enumStyle": "union",
+    "importExtension": ".js",
+    "optionalAsNullable": false
+  },
+  "naming": {
+    "type": "pascal",
+    "property": "preserve",
+    "enumMember": "pascal",
+    "file": "kebab"
+  },
+  "reservedWords": [],
+  "escapeIdentifier": "{{ name }}_",
+  "typeMap": {
+    "string": "string",
+    "integer": "number",
+    "number": "number",
+    "boolean": "boolean",
+    "any": "unknown",
+    "string:date-time": "string",
+    "string:date": "string",
+    "string:uuid": "string",
+    "integer:int64": "number"
+  },
+  "typeExpressions": {
+    "named": "{{ name }}",
+    "array": "{{ items }}[]",
+    "map": "Record<string, {{ values }}>",
+    "nullable": "{{ type }} | null"
+  },
+  "outputs": [
+    {
+      "template": "interface",
+      "for": "object",
+      "path": "{{ type.names.file }}{{ set.fileExtension }}"
+    },
+    {
+      "template": "enum",
+      "for": "enum",
+      "path": "{{ type.names.file }}{{ set.fileExtension }}"
+    },
+    {
+      "template": "index",
+      "for": "once",
+      "path": "index{{ set.fileExtension }}"
+    }
+  ]
+}
