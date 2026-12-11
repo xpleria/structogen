@@ -1,0 +1,17 @@
+{%- comment -%}
+  `this.<identifier> = ...;` of the constructor for `p`, with its doc comment and `@type`.
+  Members that carry a description or deprecation are separated by a blank line.
+{%- endcomment -%}
+{%- include 'partials/ref-info' -%}
+{%- assign documented = false -%}
+{%- if p.description != blank or p.deprecated -%}
+  {%- assign documented = true -%}
+{%- endif -%}
+{%- capture ty -%}{{ p.type }}{% if p.required == false and useDefault == false %} | undefined{% endif %}{%- endcapture -%}
+{%- if documented and forloop.first == false -%}
+
+{% endif -%}
+{%- include 'partials/doc-comment', pad: '    ', description: p.description, deprecated: p.deprecated, typeTag: ty -%}
+{%- assign source = 'init.' | append: p.identifier -%}
+{%- capture expr -%}{%- include 'partials/convert', src: source, mode: 'init' -%}{%- endcapture -%}
+    this.{{ p.identifier }} = {{ expr }};

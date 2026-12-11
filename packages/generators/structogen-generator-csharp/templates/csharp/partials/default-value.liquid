@@ -1,0 +1,38 @@
+{%- comment -%}
+  C# literal for the schema default of `p`. Renders nothing; sets `defaultExpr`
+  ('' when the property has no default or the default has no C# literal form).
+{%- endcomment -%}
+{%- assign defaultExpr = '' -%}
+{%- if p.default != nil -%}
+  {%- assign ref = p.typeRef -%}
+  {%- if ref.kind == 'primitive' -%}
+    {%- if ref.name == 'string' and p.baseType == 'string' -%}
+      {%- assign defaultExpr = p.default | json -%}
+    {%- elsif ref.name == 'boolean' -%}
+      {%- assign defaultExpr = p.default | json -%}
+    {%- elsif ref.name == 'integer' or ref.name == 'number' -%}
+      {%- assign defaultExpr = p.default | json -%}
+      {%- if p.baseType == 'float' -%}
+        {%- assign defaultExpr = defaultExpr | append: 'f' -%}
+      {%- elsif p.baseType == 'decimal' -%}
+        {%- assign defaultExpr = defaultExpr | append: 'm' -%}
+      {%- elsif p.baseType == 'long' -%}
+        {%- assign defaultExpr = defaultExpr | append: 'L' -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- elsif ref.kind == 'named' -%}
+    {%- assign target = types | where: 'name', ref.name | first -%}
+    {%- if target.kind == 'enum' -%}
+      {%- for v in target.values -%}
+        {%- if v.value == p.default -%}
+          {%- capture defaultExpr -%}{{ target.names.type }}.{{ v.identifier }}{%- endcapture -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- assign literal = p.default | json -%}
+    {%- if literal == '[]' or literal == '{}' -%}
+      {%- assign defaultExpr = 'new()' -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

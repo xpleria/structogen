@@ -1,0 +1,14 @@
+{%- comment -%}
+  `using` directives needed by the rendered `body`, sorted, followed by a blank line.
+{%- endcomment -%}
+{%- if body contains 'Guid' or body contains 'DateTimeOffset' or body contains 'DateOnly' or body contains 'TimeOnly' or body contains '[Obsolete]' -%}
+using System;
+{% endif -%}
+{%- if body contains 'List<' or body contains 'Dictionary<' -%}
+using System.Collections.Generic;
+{% endif -%}
+{%- if body contains 'JsonElement' -%}
+using System.Text.Json;
+{% endif -%}
+using System.Text.Json.Serialization;
+

@@ -1,0 +1,25 @@
+{%- comment -%}
+  Inspects the type of property `p`. Renders nothing; sets:
+    shape      - kind of the type reference: primitive, named, array or map
+    leafClass  - class name when the property (or its array/map items) is another generated
+                 object type, '' otherwise (primitives, enums, nested arrays)
+    useDefault - true when the schema default is applied by the constructor
+{%- endcomment -%}
+{%- assign shape = p.typeRef.kind -%}
+{%- assign leaf = p.typeRef -%}
+{%- if shape == 'array' -%}
+  {%- assign leaf = p.typeRef.items -%}
+{%- elsif shape == 'map' -%}
+  {%- assign leaf = p.typeRef.values -%}
+{%- endif -%}
+{%- assign leafClass = '' -%}
+{%- if leaf.kind == 'named' -%}
+  {%- assign target = types | where: 'name', leaf.name | first -%}
+  {%- if target.kind == 'object' -%}
+    {%- assign leafClass = target.names.type -%}
+  {%- endif -%}
+{%- endif -%}
+{%- assign useDefault = false -%}
+{%- if p.default != nil and leafClass == '' -%}
+  {%- assign useDefault = true -%}
+{%- endif -%}
