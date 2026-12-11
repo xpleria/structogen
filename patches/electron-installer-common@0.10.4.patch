@@ -1,0 +1,14 @@
+diff --git a/src/installer.js b/src/installer.js
+index d4eb491c48afa6c5f388e89e531bae9f164603b8..317a1be2a9a1040ebd4f6b321040d33d8dd83b75 100644
+--- a/src/installer.js
++++ b/src/installer.js
+@@ -7,7 +7,8 @@ const debug = require('debug')('electron-installer-common:installer')
+ const desktop = require('./desktop')
+ const error = require('./error')
+ const fs = require('fs-extra')
+-const glob = promisify(require('glob'))
++// glob >= 9 exports a promise-returning named `glob` (security override to glob 14)
++const { glob } = require('glob')
+ const path = require('path')
+ const template = require('./template')
+ const tmp = require('tmp-promise')
