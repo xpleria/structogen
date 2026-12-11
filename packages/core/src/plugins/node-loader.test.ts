@@ -9,6 +9,7 @@ import {
   loadPluginModule,
   loadProjectPlugins,
 } from "../index.js";
+import { trimTrailingSlashes } from "./node-loader.js";
 
 let dir: string;
 const write = (rel: string, content: string) => {
@@ -131,5 +132,17 @@ describe("discoverPlugins / loadProjectPlugins", () => {
     expect(r.plugins.map((p) => [p.plugin.name, p.origin])).toEqual([["structogen-generator-fix", "project"]]);
     expect(r.diagnostics).toHaveLength(1);
     expect(r.diagnostics[0]).toMatchObject({ code: "SG5002", severity: "error" });
+  });
+});
+
+describe("trimTrailingSlashes", () => {
+  it("strips only trailing slashes, in linear time", () => {
+    expect(trimTrailingSlashes("C:/proj///")).toBe("C:/proj");
+    expect(trimTrailingSlashes("/a/b")).toBe("/a/b");
+    expect(trimTrailingSlashes("///")).toBe("");
+    const hostile = "/".repeat(200_000) + "x";
+    const t0 = Date.now();
+    expect(trimTrailingSlashes(hostile)).toBe(hostile);
+    expect(Date.now() - t0).toBeLessThan(200);
   });
 });

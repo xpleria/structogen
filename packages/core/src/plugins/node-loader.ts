@@ -23,13 +23,20 @@ export interface LoadedPluginModule {
  * default export or a named export `plugin` must be a StructogenPlugin.
  * Never throws: SG5002 (error) cannot resolve/import, SG5001 (error) invalid shape.
  */
+/** Strips trailing '/' characters. A loop, not /\/+$/, which backtracks polynomially (CodeQL js/polynomial-redos). */
+export function trimTrailingSlashes(p: string): string {
+  let end = p.length;
+  while (end > 0 && p.charCodeAt(end - 1) === 47 /* '/' */) end--;
+  return p.slice(0, end);
+}
+
 export async function loadPluginModule(specifier: string, fromDir: string): Promise<LoadedPluginModule> {
   const fail = (code: string, message: string): LoadedPluginModule => ({
     diagnostics: [{ severity: "error", code, message, source: specifier }],
   });
   let resolved: string;
   try {
-    const base = fromDir.replace(/\\/g, "/").replace(/\/+$/, "");
+    const base = trimTrailingSlashes(fromDir.replace(/\\/g, "/"));
     resolved = createRequire(`${base}/noop.js`).resolve(specifier);
   } catch (e) {
     return fail("SG5002", `Cannot resolve plugin '${specifier}' from ${fromDir}: ${errorText(e)}`);
