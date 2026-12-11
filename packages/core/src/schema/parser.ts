@@ -72,6 +72,7 @@ class Run {
   private readonly diagnostics: Diagnostic[] = [];
   private readonly docs = new Map<string, Doc | null>();
   private readonly names = new Set<string>();
+  private readonly requestedNames = new Map<TypeDefinition, string>();
   private readonly types = new Map<string, TypeDefinition>();
   private readonly pending: Array<{ ref: { kind: 'named'; name: string }; loc: Loc }> = [];
   private readonly inspected = new Set<string>();
@@ -153,6 +154,7 @@ class Run {
     if (doc.processed) return;
     doc.processed = true;
     const root: Loc = { doc, ptr: '', value: doc.json };
+    this.inspectSubtree(root);
     const rootName =
       typeof obj(doc.json).title === 'string'
         ? pascalCase(obj(doc.json).title as string)
@@ -179,11 +181,60 @@ class Run {
     const visit = (d: Doc): void => {
       if (seen.has(d)) return;
       seen.add(d);
-      ordered.push(...d.types);
+      const order = new Map<string, number>();
+      const index = (value: unknown, ptr: string): void => {
+        order.set(ptr, order.size);
+        if (typeof value !== 'object' || value === null) return;
+        const entries = Object.entries(value);
+        const rank = (key: string): number =>
+          key === '$defs' || key === 'definitions' ? 2 : key === 'properties' ? 1 : 0;
+        if (!/(?:^|\/)(?:properties|patternProperties|dependentSchemas|\$defs|definitions)$/.test(ptr))
+          entries.sort(([a], [b]) => rank(a) - rank(b));
+        for (const [key, nested] of entries) index(nested, `${ptr}/${esc(key)}`);
+      };
+      index(d.json, '');
+      ordered.push(...d.types.slice().sort((a, b) => (order.get(a.pointer) ?? Infinity) - (order.get(b.pointer) ?? Infinity)));
       for (const r of d.refs) visit(r);
     };
     for (const d of inputs) visit(d);
+    // Allocate final names in output order, not in cross-file reference traversal order.
+    const allocated = new Set<string>();
+    const renamed = new Map<string, string>();
+    for (let i = this.diagnostics.length - 1; i >= 0; i--)
+      if (this.diagnostics[i].code === 'SG2002') this.diagnostics.splice(i, 1);
+    for (const type of ordered) {
+      const requested = this.requestedNames.get(type)!;
+      let name = requested;
+      let suffix = 2;
+      while (allocated.has(name)) name = `${requested}${suffix++}`;
+      allocated.add(name);
+      renamed.set(type.name, name);
+      type.name = name;
+      if (name !== requested) this.diagnostics.push({ code: 'SG2002', severity: 'warning', message: `Type name ${requested} collides; renamed to ${name}`, source: type.source, pointer: type.pointer });
+    }
+    const rewrite = (ref: TypeRef): void => {
+      if (ref.kind === 'named') ref.name = renamed.get(ref.name) ?? ref.name;
+      else if (ref.kind === 'array') rewrite(ref.items);
+      else if (ref.kind === 'map') rewrite(ref.values);
+    };
+    for (const type of ordered) for (const property of type.properties) rewrite(property.type);
     return { types: ordered, diagnostics: this.diagnostics };
+  }
+  // Walk only schema-bearing keywords, never instance data such as default or enum.
+  private inspectSubtree(l: Loc): void {
+    if (!isObj(l.value)) return;
+    const s = l.value;
+    for (const key of ignored)
+      if (key in s) this.diag('SG2003', 'info', `Ignored keyword ${key}`, child(l, key));
+    const singles = ['items', 'additionalProperties', 'if', 'then', 'else', 'not', 'propertyNames', 'unevaluatedProperties', 'contains'];
+    const maps = ['properties', 'patternProperties', 'dependentSchemas', '$defs', 'definitions'];
+    const arrays = ['allOf', 'oneOf', 'anyOf', 'prefixItems'];
+    for (const key of singles) if (isObj(s[key])) this.inspectSubtree(child(l, key));
+    for (const key of maps) if (isObj(s[key]))
+      for (const [name, value] of Object.entries(s[key] as Obj))
+        this.inspectSubtree({ doc: l.doc, ptr: `${l.ptr}/${esc(key)}/${esc(name)}`, value });
+    for (const key of arrays) if (Array.isArray(s[key]))
+      (s[key] as unknown[]).forEach((value, i) => this.inspectSubtree({ doc: l.doc, ptr: `${l.ptr}/${key}/${i}`, value }));
   }
   private inspect(l: Loc): void {
     const id = this.id(l);
@@ -248,6 +299,7 @@ class Run {
     };
     if (typeof s.description === 'string') type.description = s.description;
     this.types.set(id, type);
+    this.requestedNames.set(type, requested);
     l.doc.types.push(type);
     this.inspect(l);
     if (kind === 'enum') {
@@ -394,6 +446,21 @@ class Run {
     }
     return p;
   }
+  private pointerName(l: Loc): string {
+    const parts = l.ptr.slice(1).split('/').map(p => p.replace(/~1/g, '/').replace(/~0/g, '~'));
+    if (parts[parts.length - 2] !== 'properties') return pascalCase(parts[parts.length - 1]);
+    let name = typeof obj(l.doc.json).title === 'string'
+      ? pascalCase(obj(l.doc.json).title as string)
+      : pascalCase(path.basename(l.doc.source).split('.')[0]);
+    let i = 0;
+    if (parts[0] === '$defs' || parts[0] === 'definitions') { name = parts[1]; i = 2; }
+    for (; i < parts.length; i++) {
+      if (parts[i] === 'properties' && i + 1 < parts.length) name = `${pascalCase(name)}${pascalCase(parts[++i])}`;
+      else if (parts[i] === 'items') name += 'Item';
+      else if (parts[i] === 'additionalProperties') name += 'Value';
+    }
+    return name;
+  }
   private async map(
     l: Loc,
     name: string,
@@ -415,7 +482,7 @@ class Run {
             target.ptr === '' || /^\/(?:\$defs|definitions)\/[^/]+$/.test(target.ptr);
           if (isStandard) this.pending.push({ ref, loc: target });
           else {
-            const def = await this.define(target, name, false);
+            const def = await this.define(target, this.pointerName(target), false);
             ref.name = def?.name ?? '';
           }
         }
