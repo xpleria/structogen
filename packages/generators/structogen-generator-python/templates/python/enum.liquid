@@ -1,0 +1,27 @@
+{% include 'header' -%}
+{% assign base = 'int' -%}
+{% for v in type.values -%}
+{% assign text = v.value | append: '' -%}
+{% if v.isString -%}
+{% assign base = 'str' -%}
+{% elsif base == 'int' and text contains '.' -%}
+{% assign base = 'float' -%}
+{% endif -%}
+{% endfor -%}
+from enum import {% if base == 'int' %}IntEnum{% else %}Enum{% endif %}
+
+
+{% if base == 'str' -%}
+class {{ type.names.type }}(str, Enum):
+{% elsif base == 'int' -%}
+class {{ type.names.type }}(IntEnum):
+{% else -%}
+class {{ type.names.type }}(float, Enum):
+{% endif -%}
+{% if type.description != nil -%}
+{% include 'partials/docstring', text: type.description, indent: 4 %}
+
+{% endif -%}
+{% for v in type.values -%}
+    {{ v.identifier }} = {{ v.value | quote }}
+{% endfor -%}

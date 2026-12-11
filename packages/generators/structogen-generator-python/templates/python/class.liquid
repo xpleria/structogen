@@ -1,0 +1,16 @@
+{% include 'header' -%}
+from __future__ import annotations
+
+{% include 'partials/imports' %}
+
+@dataclass
+class {{ type.names.type }}:
+{% if type.description != nil -%}
+{% include 'partials/docstring', text: type.description, indent: 4 %}
+
+{% endif -%}
+{% if type.properties.size == 0 and type.description == nil -%}
+    pass
+{% endif -%}
+{% include 'partials/fields', mandatory: true -%}
+{% include 'partials/fields', mandatory: false -%}

@@ -1,0 +1,53 @@
+{% include 'header' -%}
+{% assign base = 'int' -%}
+{% for v in type.values -%}
+{% assign text = v.value | append: '' -%}
+{% if v.isString -%}
+{% assign base = 'String' -%}
+{% elsif base == 'int' and text contains '.' -%}
+{% assign base = 'double' -%}
+{% endif -%}
+{% endfor -%}
+{% if options.package != blank -%}
+package {{ options.package }};
+
+{% endif -%}
+{% if options.jackson -%}
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+
+{% endif -%}
+{% include 'partials/javadoc', text: type.description, indent: 0 -%}
+public enum {{ type.names.type }} {
+{% for v in type.values -%}
+    {{ v.identifier }}({{ v.value | quote }}){% if forloop.last %};{% else %},{% endif %}
+{% endfor %}
+    private final {{ base }} value;
+
+    {{ type.names.type }}({{ base }} value) {
+        this.value = value;
+    }
+
+{% if options.jackson -%}
+    @JsonValue
+{% endif -%}
+    public {{ base }} getValue() {
+        return value;
+    }
+
+{% if options.jackson -%}
+    @JsonCreator
+{% endif -%}
+    public static {{ type.names.type }} fromValue({{ base }} value) {
+        for ({{ type.names.type }} candidate : values()) {
+{% if base == 'String' -%}
+            if (candidate.value.equals(value)) {
+{% else -%}
+            if (candidate.value == value) {
+{% endif -%}
+                return candidate;
+            }
+        }
+        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+}
