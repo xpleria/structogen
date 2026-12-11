@@ -41,11 +41,20 @@ export function resolvePath(base: string, ...segments: string[]): string {
   return normalizePath(current);
 }
 
-/** Relative '/'-path from directory `from` to `to` (both absolute, normalized here). */
+/**
+ * Relative '/'-path from directory `from` to `to` (both absolute, normalized here).
+ * When the two paths have different roots (e.g. `C:/proj` and `D:/out` on Windows) no
+ * relative path exists, so the normalized absolute `to` is returned; `resolvePath` keeps it as is.
+ */
 export function relativePath(from: string, to: string): string {
-  const a = normalizePath(from).split("/").filter(Boolean);
-  const b = normalizePath(to).split("/").filter(Boolean);
-  let i = 0;
+  const rootOf = (p: string) => (/^([A-Za-z]:\/|\/)/.exec(p)?.[1] ?? "").toLowerCase();
+  const nf = normalizePath(from);
+  const nt = normalizePath(to);
+  if (rootOf(nf) !== rootOf(nt)) return nt;
+  const a = nf.split("/").filter(Boolean);
+  const b = nt.split("/").filter(Boolean);
+  // Drive letters compare case-insensitively (c:/ and C:/ are the same root).
+  let i = rootOf(nf).length > 1 ? 1 : 0;
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
   const rel = [...a.slice(i).map(() => ".."), ...b.slice(i)].join("/");
   return rel;

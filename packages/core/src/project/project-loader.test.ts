@@ -105,6 +105,10 @@ describe("path helpers", () => {
     expect(resolvePath("/proj", "/abs")).toBe("/abs");
     expect(relativePath("/proj", "/proj/gen/a.cs")).toBe("gen/a.cs");
     expect(relativePath("/proj/x", "/proj/y/z")).toBe("../y/z");
+    // Different drives: no relative path exists; the absolute target is kept and round-trips.
+    expect(relativePath("C:/proj", "D:/out/Example.cs")).toBe("D:/out/Example.cs");
+    expect(resolvePath("C:/proj", relativePath("C:/proj", "D:/out/Example.cs"))).toBe("D:/out/Example.cs");
+    expect(relativePath("c:/proj", "C:/proj/gen")).toBe("gen");
     expect(relativePath("/proj", "/proj")).toBe("");
   });
 });
