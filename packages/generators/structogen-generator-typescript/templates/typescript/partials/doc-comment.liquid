@@ -1,0 +1,49 @@
+{%- comment -%}
+  JSDoc block. Inputs: description, deprecated, defaultValue, pad (indentation, optional).
+  Renders nothing when there is nothing to say; a single `/** ... */` line when there is
+  exactly one thing to say; otherwise a block. Ends with a newline.
+{%- endcomment -%}
+{%- assign pad = pad | default: '' -%}
+{%- assign star = pad | append: ' * ' -%}
+{%- assign text = description | replace: '*/', '* /' -%}
+{%- assign hasText = false -%}
+{%- assign multiline = false -%}
+{%- assign parts = 0 -%}
+{%- if text != blank -%}
+  {%- assign hasText = true -%}
+  {%- assign parts = parts | plus: 1 -%}
+  {%- if text contains "\n" -%}
+    {%- assign multiline = true -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if deprecated -%}
+  {%- assign parts = parts | plus: 1 -%}
+{%- endif -%}
+{%- if defaultValue != nil -%}
+  {%- assign parts = parts | plus: 1 -%}
+{%- endif -%}
+{%- if parts == 1 and multiline == false -%}
+  {%- if hasText -%}
+    {%- assign line = text -%}
+  {%- elsif deprecated -%}
+    {%- assign line = '@deprecated' -%}
+  {%- else -%}
+    {%- assign line = defaultValue | json | prepend: '@default ' -%}
+  {%- endif -%}
+{{ pad }}/** {{ line }} */
+{% elsif parts > 0 -%}
+{{ pad }}/**
+{% if hasText -%}
+{{ text | comment: star }}
+{% endif -%}
+{% if hasText and parts > 1 -%}
+{{ pad }} *
+{% endif -%}
+{% if deprecated -%}
+{{ pad }} * @deprecated
+{% endif -%}
+{% if defaultValue != nil -%}
+{{ pad }} * @default {{ defaultValue | json }}
+{% endif -%}
+{{ pad }} */
+{% endif -%}

@@ -1,0 +1,24 @@
+{%- comment -%}
+  Property name in the JSON document. Input: key. Renders nothing; sets:
+    jsonKey    - the name as an object key (bare when it is a valid identifier, else quoted)
+    jsonAccess - the member access on a value (`.name` or `["name"]`)
+{%- endcomment -%}
+{%- assign keyIsIdentifier = true -%}
+{%- assign first = key | slice: 0, 1 -%}
+{%- if key == blank or '0123456789' contains first -%}
+  {%- assign keyIsIdentifier = false -%}
+{%- endif -%}
+{%- assign chars = key | split: '' -%}
+{%- for c in chars -%}
+  {%- unless 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$' contains c -%}
+    {%- assign keyIsIdentifier = false -%}
+    {%- break -%}
+  {%- endunless -%}
+{%- endfor -%}
+{%- if keyIsIdentifier -%}
+  {%- assign jsonKey = key -%}
+  {%- assign jsonAccess = key | prepend: '.' -%}
+{%- else -%}
+  {%- assign jsonKey = key | quote -%}
+  {%- capture jsonAccess -%}[{{ key | quote }}]{%- endcapture -%}
+{%- endif -%}

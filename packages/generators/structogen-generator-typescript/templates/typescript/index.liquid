@@ -1,0 +1,5 @@
+{% include 'header' -%}
+{% assign sorted = types | sort: 'name' -%}
+{% for t in sorted -%}
+export * from "./{{ t.names.file }}{{ options.importExtension }}";
+{% endfor -%}

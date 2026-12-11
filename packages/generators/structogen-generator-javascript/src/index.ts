@@ -1,11 +1,12 @@
+import { fileURLToPath } from "node:url";
 import type { StructogenPlugin } from "@xpleria/structogen-core";
 
-/**
- * Built-in plugin for the javascript template set. Template sets are added by the
- * template-set work; until then the plugin registers none.
- */
+/** Built-in plugin: registers the `javascript` template set that ships in `templates/javascript`. */
 export const plugin: StructogenPlugin = {
   name: "@xpleria/structogen-generator-javascript",
+  templateSets: [
+    { name: "javascript", dir: fileURLToPath(new URL("../templates/javascript", import.meta.url)) },
+  ],
 };
 
 export default plugin;

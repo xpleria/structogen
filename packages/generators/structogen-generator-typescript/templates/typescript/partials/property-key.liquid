@@ -1,0 +1,16 @@
+{%- comment -%}
+  Property name of `p`: bare when it is a valid identifier, quoted otherwise.
+{%- endcomment -%}
+{%- assign valid = true -%}
+{%- assign first = p.identifier | slice: 0, 1 -%}
+{%- if p.identifier == blank or '0123456789' contains first -%}
+  {%- assign valid = false -%}
+{%- endif -%}
+{%- assign chars = p.identifier | split: '' -%}
+{%- for c in chars -%}
+  {%- unless 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$' contains c -%}
+    {%- assign valid = false -%}
+    {%- break -%}
+  {%- endunless -%}
+{%- endfor -%}
+{%- if valid -%}{{ p.identifier }}{%- else -%}{{ p.name | quote }}{%- endif -%}

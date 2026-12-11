@@ -1,0 +1,25 @@
+{% include 'header' -%}
+using System.Text.Json.Serialization;
+
+namespace {{ options.namespace }};
+
+{% include 'partials/doc-comment', pad: '', description: type.description -%}
+{% if type.values.first.isString -%}
+[JsonConverter(typeof(JsonStringEnumConverter<{{ type.names.type }}>))]
+public enum {{ type.names.type }}
+{
+{% for v in type.values -%}
+{% unless forloop.first %}
+{% endunless -%}
+    [JsonStringEnumMemberName({{ v.value | quote }})]
+    {{ v.identifier }},
+{% endfor -%}
+}
+{% else -%}
+public enum {{ type.names.type }}
+{
+{% for v in type.values -%}
+    {{ v.identifier }} = {{ v.value }},
+{% endfor -%}
+}
+{% endif -%}

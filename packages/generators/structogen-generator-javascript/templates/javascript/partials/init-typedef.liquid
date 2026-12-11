@@ -1,0 +1,26 @@
+{%- comment -%}
+  `<Name>Init` typedef: the plain object accepted by the constructor (property identifiers).
+{%- endcomment -%}
+/**
+ * Plain-object input for the `{{ type.names.type }}` constructor.
+ *
+ * @typedef {{ '{' }}object{{ '}' }} {{ type.names.type }}Init
+{% for p in type.properties -%}
+  {%- capture ty -%}
+    {%- include 'partials/ref-type', suffix: 'Init' -%}
+    {%- if p.nullable %} | null{% endif -%}
+  {%- endcapture -%}
+  {%- if useDefault -%}
+    {%- capture nameSpec -%}[{{ p.identifier }}={{ p.default | json }}]{%- endcapture -%}
+  {%- elsif p.required -%}
+    {%- assign nameSpec = p.identifier -%}
+  {%- else -%}
+    {%- capture nameSpec -%}[{{ p.identifier }}]{%- endcapture -%}
+  {%- endif -%}
+  {%- assign desc = p.description | default: '' | replace: "\n", ' ' | replace: '*/', '* /' -%}
+  {%- if p.deprecated -%}
+    {%- assign desc = desc | append: ' (deprecated)' | strip -%}
+  {%- endif -%}
+ * @property {{ '{' }}{{ ty }}{{ '}' }} {{ nameSpec }}{% if desc != blank %} {{ desc }}{% endif %}
+{% endfor -%}
+ */

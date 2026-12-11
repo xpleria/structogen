@@ -1,0 +1,17 @@
+{%- comment -%}
+  `<Name>Json` typedef: the JSON document shape (property names exactly as in the schema).
+{%- endcomment -%}
+/**
+ * JSON shape of `{{ type.names.type }}`: property names are those of the schema.
+ *
+ * @typedef {% raw %}{{{% endraw %}
+{% for p in type.properties -%}
+  {%- include 'partials/json-key', key: p.name -%}
+  {%- capture ty -%}
+    {%- include 'partials/ref-type', suffix: 'Json' -%}
+    {%- if p.nullable %} | null{% endif -%}
+  {%- endcapture -%}
+ *   {{ jsonKey }}{% unless p.required %}?{% endunless %}: {{ ty }},
+{% endfor -%}
+ * {% raw %}}}{% endraw %} {{ type.names.type }}Json
+ */

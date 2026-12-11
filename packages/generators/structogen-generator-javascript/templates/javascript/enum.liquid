@@ -1,0 +1,9 @@
+{% include 'header' -%}
+{% include 'partials/doc-comment', description: type.description -%}
+export const {{ type.names.type }} = Object.freeze({
+{% for v in type.values -%}
+  {{ v.identifier }}: {{ v.value | quote }},
+{% endfor -%}
+});
+
+/** @typedef {(typeof {{ type.names.type }})[keyof typeof {{ type.names.type }}]} {{ type.names.type }} */

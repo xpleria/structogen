@@ -1,0 +1,21 @@
+{% include 'header' -%}
+{% include 'partials/doc-comment', description: type.description -%}
+{% if options.enumStyle == 'enum' -%}
+export enum {{ type.names.type }} {
+{% for v in type.values -%}
+  {{ v.identifier }} = {{ v.value | quote }},
+{% endfor -%}
+}
+{% else -%}
+{% capture inline -%}
+export type {{ type.names.type }} = {% for v in type.values %}{{ v.value | quote }}{% unless forloop.last %} | {% endunless %}{% endfor %};
+{%- endcapture -%}
+{% if inline.size <= 80 -%}
+{{ inline }}
+{% else -%}
+export type {{ type.names.type }} =
+{% for v in type.values -%}
+  | {{ v.value | quote }}{% if forloop.last %};{% endif %}
+{% endfor -%}
+{% endif -%}
+{% endif -%}
