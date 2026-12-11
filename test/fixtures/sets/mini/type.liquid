@@ -1,0 +1,3 @@
+{{ header }}
+{{ type.kind }} {{ type.name }}{% for p in type.properties %}
+- {{ p.name }}: {{ p.type }}{% endfor %}
