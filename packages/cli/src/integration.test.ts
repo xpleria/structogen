@@ -81,7 +81,11 @@ describe('CLI integration', () => {
     expect((await h.call('templates', 'show', 'mini')).out).toContain('header  plugin');
     expect((await h.call('templates', 'show', 'mini', 'header')).out).toContain('original header');
     expect((await h.call('plugins', 'list')).out).toContain('test-plugin');
-    expect((await h.call('templates', 'eject', 'mini', 'header')).code).toBe(0);
+    const ejected = await h.call('templates', 'eject', 'mini', 'header');
+    expect(ejected.code).toBe(0);
+    expect(ejected.out).toContain('override built-ins');
+    const elsewhere = await h.call('templates', 'eject', 'mini', 'header', '--to', 'parked');
+    expect(elsewhere.out).toContain('is not an active template directory');
     fs.writeFileSync(path.join(h.cwd, 'templates/mini/header.liquid'), 'plugin override');
     expect((await h.call('generate')).code).toBe(0);
     expect(fs.readFileSync(path.join(h.cwd, 'generated/mini/example.txt'), 'utf8')).toContain('plugin override');

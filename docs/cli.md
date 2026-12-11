@@ -280,7 +280,7 @@ structogen templates eject <set> [<template>...] [--to <dir>] [--force] [-p <fil
 
 Copies the resolved files of a set into `<dir>/<set>/`:
 
-- `<dir>` is `--to`, else the **first** entry of the project's `templateDirs` (default `templates`) when a project file is found, else `./templates`. With `templateDirs: []` or without a project file, eject still copies files, but that directory is not an active project layer.
+- `<dir>` is `--to`, else the **first** entry of the project's `templateDirs` (default `templates`) when a project file is found, else `./templates`. With `templateDirs: []`, with `--to` pointing elsewhere, or without a project file, eject still copies the files but prints `Note: <dir> is not an active template directory of a project; add it to "templateDirs" in structogen.json for these files to take effect.` instead of the override line.
 - Without template names, every template and a `template-set.json` (the merged manifest, without `extends`) are written. With names, only those `.liquid` files are written and no manifest.
 - A file that already exists is skipped (`Skipped:`) unless `--force`. Skipping is not an error (exit 0).
 - Names use `/` for partials and omit `.liquid`. A name the set does not have is `SG3009` (exit 1).
