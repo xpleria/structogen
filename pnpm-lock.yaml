@@ -26,9 +26,30 @@ importers:
 
   packages/cli:
     dependencies:
+      '@xpleria/structogen-common':
+        specifier: workspace:*
+        version: link:../common
       '@xpleria/structogen-core':
         specifier: workspace:*
         version: link:../core
+      '@xpleria/structogen-generator-cpp':
+        specifier: workspace:*
+        version: link:../generators/structogen-generator-cpp
+      '@xpleria/structogen-generator-csharp':
+        specifier: workspace:*
+        version: link:../generators/structogen-generator-csharp
+      '@xpleria/structogen-generator-java':
+        specifier: workspace:*
+        version: link:../generators/structogen-generator-java
+      '@xpleria/structogen-generator-javascript':
+        specifier: workspace:*
+        version: link:../generators/structogen-generator-javascript
+      '@xpleria/structogen-generator-python':
+        specifier: workspace:*
+        version: link:../generators/structogen-generator-python
+      '@xpleria/structogen-generator-typescript':
+        specifier: workspace:*
+        version: link:../generators/structogen-generator-typescript
       '@xpleria/structogen-utils':
         specifier: workspace:*
         version: link:../utils
