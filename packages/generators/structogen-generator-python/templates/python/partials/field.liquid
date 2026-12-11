@@ -1,0 +1,60 @@
+{% comment -%}
+  One dataclass field. Parameter: p (a property view).
+  A field is annotated Optional[...] when it is nullable or not required. A default
+  value from the schema replaces the implicit None. The JSON name is kept in the field
+  metadata whenever the Python attribute name differs from it.
+{% endcomment -%}
+{% assign has_default = false -%}
+{% if p.default != nil and p.isNamed == false -%}
+{% assign has_default = true -%}
+{% case p.format -%}
+{% when 'date-time', 'date', 'time', 'uuid' -%}
+{% assign has_default = false -%}
+{% endcase -%}
+{% endif -%}
+{% assign annotation = p.type -%}
+{% if has_default and p.nullable == false -%}
+{% assign annotation = p.baseType -%}
+{% endif -%}
+{% if p.baseType == 'Any' -%}
+{% assign annotation = 'Any' -%}
+{% endif -%}
+{% assign metadata = '' -%}
+{% if p.name != p.identifier -%}
+{% assign metadata = p.name | quote | prepend: 'metadata={"json": ' | append: '}' -%}
+{% endif -%}
+{% assign literal = '' -%}
+{% if has_default -%}
+{% if p.isArray or p.isMap -%}
+{% assign literal = p.default | json | prepend: 'default_factory=lambda: ' -%}
+{% elsif p.typeRef.name == 'boolean' -%}
+{% assign literal = p.default | append: '' | capitalize -%}
+{% elsif p.typeRef.name == 'string' -%}
+{% assign literal = p.default | quote -%}
+{% else -%}
+{% assign literal = p.default | json -%}
+{% endif -%}
+{% elsif p.required == false -%}
+{% assign literal = 'None' -%}
+{% endif -%}
+{% assign suffix = '' -%}
+{% if literal contains 'default_factory' -%}
+{% assign suffix = ' = field(' | append: literal -%}
+{% if metadata != blank -%}
+{% assign suffix = suffix | append: ', ' | append: metadata -%}
+{% endif -%}
+{% assign suffix = suffix | append: ')' -%}
+{% elsif literal != blank and metadata != blank -%}
+{% assign suffix = ' = field(default=' | append: literal | append: ', ' | append: metadata | append: ')' -%}
+{% elsif literal != blank -%}
+{% assign suffix = ' = ' | append: literal -%}
+{% elsif metadata != blank -%}
+{% assign suffix = ' = field(' | append: metadata | append: ')' -%}
+{% endif -%}
+{% if p.deprecated -%}
+    # Deprecated.
+{% endif -%}
+    {{ p.identifier }}: {{ annotation }}{{ suffix }}
+{% if p.description != nil -%}
+{% include 'partials/docstring', text: p.description, indent: 4 %}
+{% endif -%}

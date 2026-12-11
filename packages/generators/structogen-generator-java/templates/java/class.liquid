@@ -1,0 +1,19 @@
+{% include 'header' -%}
+{% if options.package != blank -%}
+package {{ options.package }};
+
+{% endif -%}
+{% include 'partials/imports' -%}
+{% include 'partials/javadoc', text: type.description, indent: 0 -%}
+public class {{ type.names.type }} {
+{% for p in type.properties -%}
+{% include 'partials/field', p: p -%}
+{% endfor -%}
+{% if type.properties.size > 0 %}
+{% endif -%}
+    public {{ type.names.type }}() {
+    }
+{% for p in type.properties %}
+{% include 'partials/accessors', p: p -%}
+{% endfor -%}
+}

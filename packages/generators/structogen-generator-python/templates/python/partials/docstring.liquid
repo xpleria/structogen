@@ -1,0 +1,12 @@
+{% comment -%}
+  Renders `text` as a docstring indented by `indent` spaces (default 0).
+  Parameters: text, indent.
+{% endcomment -%}
+{% assign pad = indent | default: 0 -%}
+{% capture nl %}
+{% endcapture -%}
+{% if text contains nl -%}
+{{ '"""' | append: text | append: nl | append: '"""' | indent: pad -}}
+{% else -%}
+{{ '"""' | append: text | append: '"""' | indent: pad -}}
+{% endif -%}

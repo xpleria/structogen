@@ -1,0 +1,7 @@
+{% comment -%}
+  Doc comment (`///` lines) indented by `indent` spaces; renders nothing without text.
+  Parameters: text, indent.
+{% endcomment -%}
+{% if text != blank -%}
+{{ text | comment: '/// ' | indent: indent }}
+{% endif -%}

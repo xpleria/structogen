@@ -1,0 +1,16 @@
+{% comment -%}
+  The dataclass fields of `type`, in two groups because a field without a default must
+  not follow one that has a default. Parameter: mandatory (true = the fields that have no
+  default, false = all others).
+{% endcomment -%}
+{% for p in type.properties -%}
+{% assign without_default = false -%}
+{% if p.required -%}
+{% if p.default == nil or p.isNamed -%}
+{% assign without_default = true -%}
+{% endif -%}
+{% endif -%}
+{% if without_default == mandatory -%}
+{% include 'partials/field', p: p -%}
+{% endif -%}
+{% endfor -%}

@@ -1,0 +1,49 @@
+{% comment -%}
+  Import block of a dataclass module. Works out which standard-library names the
+  property types use. Imports of other generated types are guarded by TYPE_CHECKING,
+  so modules that reference each other never fail at import time.
+{% endcomment -%}
+{% assign probe = '' -%}
+{% assign needs_field = false -%}
+{% for p in type.properties -%}
+{% assign probe = probe | append: ' ' | append: p.type -%}
+{% if p.name != p.identifier -%}
+{% assign needs_field = true -%}
+{% endif -%}
+{% if p.default != nil -%}
+{% if p.isArray or p.isMap -%}
+{% assign needs_field = true -%}
+{% endif -%}
+{% endif -%}
+{% endfor -%}
+{% for n in type.imports -%}
+{% assign probe = probe | replace: n, '' -%}
+{% endfor -%}
+{% assign probe = probe | replace: type.names.type, '' | replace: 'datetime', '@' -%}
+{% assign dt = '' -%}
+{% if probe contains 'date' -%}{% assign dt = dt | append: ',date' -%}{% endif -%}
+{% if probe contains '@' -%}{% assign dt = dt | append: ',datetime' -%}{% endif -%}
+{% if probe contains 'time' -%}{% assign dt = dt | append: ',time' -%}{% endif -%}
+{% assign tp = '' -%}
+{% if type.imports.size > 0 -%}{% assign tp = tp | append: ',TYPE_CHECKING' -%}{% endif -%}
+{% if probe contains 'Any' -%}{% assign tp = tp | append: ',Any' -%}{% endif -%}
+{% if probe contains 'Dict[' -%}{% assign tp = tp | append: ',Dict' -%}{% endif -%}
+{% if probe contains 'List[' -%}{% assign tp = tp | append: ',List' -%}{% endif -%}
+{% if probe contains 'Optional[' -%}{% assign tp = tp | append: ',Optional' -%}{% endif -%}
+from dataclasses import dataclass{% if needs_field %}, field{% endif %}
+{% if dt != blank -%}
+from datetime import {{ dt | remove_first: ',' | replace: ',', ', ' }}
+{% endif -%}
+{% if tp != blank -%}
+from typing import {{ tp | remove_first: ',' | replace: ',', ', ' }}
+{% endif -%}
+{% if probe contains 'UUID' -%}
+from uuid import UUID
+{% endif -%}
+{% if type.imports.size > 0 -%}
+
+if TYPE_CHECKING:
+{% for name in type.imports -%}
+    from .{{ name | snake_case }} import {{ name }}
+{% endfor -%}
+{% endif -%}

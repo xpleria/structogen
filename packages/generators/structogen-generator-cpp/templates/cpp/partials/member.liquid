@@ -1,0 +1,24 @@
+{% comment -%}
+  One struct member. Parameter: p. The JSON name is kept in a trailing comment when the
+  C++ member name differs from it.
+{% endcomment -%}
+{% capture member_type -%}
+{% include 'partials/member-type', p: p -%}
+{% endcapture -%}
+{% capture initializer -%}
+{% include 'partials/default', p: p -%}
+{% endcapture -%}
+{% assign init = '' -%}
+{% if initializer != blank and p.nullable == false and p.isNamed == false -%}
+{% assign init = initializer | prepend: ' = ' -%}
+{% endif -%}
+{% assign deprecated = '' -%}
+{% if p.deprecated -%}
+{% assign deprecated = '[[deprecated]] ' -%}
+{% endif -%}
+{% assign json_name = '' -%}
+{% if p.name != p.identifier -%}
+{% assign json_name = p.name | quote | prepend: '  // JSON: ' -%}
+{% endif -%}
+{% include 'partials/doc', text: p.description, indent: 4 -%}
+    {{ deprecated }}{{ member_type }} {{ p.identifier }}{{ init }};{{ json_name }}

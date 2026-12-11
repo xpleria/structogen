@@ -1,0 +1,17 @@
+{% include 'header' -%}
+#pragma once
+
+{% include 'partials/includes' -%}
+{% if options.namespace != blank -%}
+namespace {{ options.namespace }} {
+
+{% endif -%}
+{% include 'partials/doc', text: type.description, indent: 0 -%}
+struct {{ type.names.type }} {
+{% for p in type.properties -%}
+{% include 'partials/member', p: p -%}
+{% endfor -%}
+};
+{% if options.namespace != blank %}
+}  // namespace {{ options.namespace }}
+{% endif -%}

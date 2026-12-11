@@ -1,11 +1,12 @@
+import { fileURLToPath } from "node:url";
 import type { StructogenPlugin } from "@xpleria/structogen-core";
 
-/**
- * Built-in plugin for the cpp template set. Template sets are added by the
- * template-set work; until then the plugin registers none.
- */
+/** Built-in plugin providing the `cpp` template set. */
 export const plugin: StructogenPlugin = {
   name: "@xpleria/structogen-generator-cpp",
+  templateSets: [
+    { name: "cpp", dir: fileURLToPath(new URL("../templates/cpp", import.meta.url)) },
+  ],
 };
 
 export default plugin;
