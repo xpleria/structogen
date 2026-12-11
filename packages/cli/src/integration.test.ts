@@ -40,6 +40,17 @@ describe('CLI integration', () => {
       expect(preview).not.toHaveBeenCalled();
     } finally { preview.mockRestore(); generate.mockRestore(); }
   });
+  it('accepts targets as a comma-separated list and as repeated options', async () => {
+    const shop = fileURLToPath(new URL('../../../test/fixtures/shop', import.meta.url));
+    const h = harness();
+    const comma = await h.call('generate', '-p', path.join(shop, 'structogen.json'), '--dry-run', '-t', 'csharp,python');
+    expect(comma.code, comma.err).toBe(0);
+    expect(comma.out).toContain('Order.cs');
+    expect(comma.out).toContain('order.py');
+    expect(comma.out).not.toContain('order.hpp');
+    const repeated = await h.call('generate', '-p', path.join(shop, 'structogen.json'), '--dry-run', '-t', 'csharp', '-t', 'python');
+    expect(repeated.out).toBe(comma.out);
+  });
   it('generates, checks staleness and applies a project template override', async () => {
     const h = harness();
     expect((await h.call('init', '--targets', 'mini')).code).toBe(0);

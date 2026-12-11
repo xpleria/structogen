@@ -13,7 +13,7 @@ export async function run(argv: string[], io: IO = { stdout: process.stdout, std
   program.configureOutput({ writeOut: s => { io.stdout.write(s); }, writeErr: s => { io.stderr.write(s); } });
   program.addHelpText('after', '\nExamples:\n  structogen init --targets typescript,csharp\n  structogen generate --check\n  structogen templates show typescript\n');
   program.command('init').option('--targets <targets>').option('--force').option('--dir <dir>').action(async opts => { status = await init(ctx, opts); });
-  program.command('generate').option('-p, --project <file>').option('-s, --schema <paths...>', 'schema files', collect).option('-o, --output <dir>').option('-t, --target <targets...>', 'targets', collect).option('--dry-run').option('--check').option('-v, --verbose').action(async opts => { status = await generate(ctx, opts); });
+  program.command('generate').option('-p, --project <file>').option('-s, --schema <path>', 'schema file; repeatable or comma-separated', collect).option('-o, --output <dir>').option('-t, --target <target>', 'target name; repeatable or comma-separated', collect).option('--dry-run').option('--check').option('-v, --verbose').action(async opts => { status = await generate(ctx, opts); });
   program.command('validate').argument('[schema...]').option('-p, --project <file>').action(async (schemas, opts) => { status = await validate(ctx, schemas, opts); });
   const t = program.command('templates');
   t.command('list').option('-p, --project <file>').action(async opts => { status = await templates.list(ctx, opts); });
@@ -27,4 +27,7 @@ export async function run(argv: string[], io: IO = { stdout: process.stdout, std
     return 1;
   }
 }
-function collect(value: string, previous: string[] = []): string[] { return previous.concat(value); }
+// Repeatable option; each value may also be a comma-separated list (-t a,b -t c).
+function collect(value: string, previous: string[] = []): string[] {
+  return previous.concat(value.split(",").map((v) => v.trim()).filter(Boolean));
+}
