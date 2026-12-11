@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 const pkg = (p: string) => fileURLToPath(new URL(`./packages/${p}`, import.meta.url));
+const generators = ["csharp", "typescript", "javascript", "python", "java", "cpp"];
 
 /**
  * Tests for the Node packages. Workspace packages resolve to their sources, so
@@ -13,6 +14,12 @@ export default defineConfig({
       "@xpleria/structogen-common": pkg("common/src/index.ts"),
       "@xpleria/structogen-utils": pkg("utils/src/index.ts"),
       "@xpleria/structogen-core": pkg("core/src/index.ts"),
+      ...Object.fromEntries(
+        generators.map((g) => [
+          `@xpleria/structogen-generator-${g}`,
+          pkg(`generators/structogen-generator-${g}/src/index.ts`),
+        ]),
+      ),
     },
   },
   test: {
