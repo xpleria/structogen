@@ -22,6 +22,8 @@ Two trees, one boundary:
 
 Before a task:
 
+0. Crew agents: read [`agent-docs/05-crew/00-crew-index.md`](agent-docs/05-crew/00-crew-index.md)
+   (roles, threads, `crew_send --project structogen`, worktree rules).
 1. Read `docs/README.md`, then the tier files the task touches.
 2. Check `agent-docs/02-forge/00-forge-index.md` for an active topic covering the
    task. If one exists, continue it; never start a parallel one.
