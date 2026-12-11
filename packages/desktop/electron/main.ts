@@ -1,14 +1,19 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
-import type {
-  OpenDialogOptions as ElectronOpenDialogOptions,
-  SaveDialogOptions as ElectronSaveDialogOptions,
-} from 'electron';
 import fs from 'fs/promises';
+import os from 'os';
 import path from 'path';
 import squirrelStartup from 'electron-squirrel-startup';
-import { normalizePlatform, type AppInfo, type GenerateOptions, type GenerateResult } from '@xpleria/structogen-utils';
+import { IPC_CHANNELS as C } from '@xpleria/structogen-common';
+import csharp from '@xpleria/structogen-generator-csharp';
+import typescript from '@xpleria/structogen-generator-typescript';
+import javascript from '@xpleria/structogen-generator-javascript';
+import python from '@xpleria/structogen-generator-python';
+import java from '@xpleria/structogen-generator-java';
+import cpp from '@xpleria/structogen-generator-cpp';
 
-import { ElectronPluginManager } from './plugin-manager';
+import { builtinTemplateLocator, createEngineFactory, relocateBuiltins } from './engine-factory';
+import { createHandlers, type HandlerMap } from './ipc-handlers';
+import { NodeFileSystem } from './node-file-system';
 
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
@@ -18,7 +23,44 @@ if (squirrelStartup) {
   app.quit();
 }
 
-function createWindow(): void {
+function createHandlerMap(): HandlerMap {
+  const nodeFs = new NodeFileSystem();
+  const userRoot = path.join(os.homedir(), '.structogen');
+  const paths = { userPluginDir: path.join(userRoot, 'plugins'), userTemplateDir: path.join(userRoot, 'templates') };
+  // The generators are bundled by webpack, so their import.meta.url-based template paths are
+  // meaningless here: point every built-in set at real folders instead.
+  const builtins = relocateBuiltins(
+    [csharp, typescript, javascript, python, java, cpp],
+    builtinTemplateLocator({
+      packaged: app.isPackaged,
+      resourcesPath: process.resourcesPath,
+      generatorsDir: path.resolve(app.getAppPath(), '..', 'generators'),
+    }),
+  );
+  const appVersion = app.getVersion();
+  return createHandlers({
+    engineFactory: createEngineFactory({ fs: nodeFs, builtins, ...paths, version: appVersion }),
+    fs: nodeFs,
+    dialogs: {
+      async open(options) {
+        const result = mainWindow
+          ? await dialog.showOpenDialog(mainWindow, options)
+          : await dialog.showOpenDialog(options);
+        return result.canceled ? null : result.filePaths;
+      },
+      async save(options) {
+        const result = mainWindow
+          ? await dialog.showSaveDialog(mainWindow, options)
+          : await dialog.showSaveDialog(options);
+        return result.canceled ? null : result.filePath;
+      },
+    },
+    paths,
+    appVersion,
+  });
+}
+
+function createWindow(handlers: HandlerMap): void {
   mainWindow = new BrowserWindow({
     width: 1024,
     height: 768,
@@ -42,90 +84,59 @@ function createWindow(): void {
   }
 
   mainWindow.on('maximize', () => {
-    mainWindow?.webContents.send('window:maximizeChanged', true);
+    mainWindow?.webContents.send(C.windowMaximizeChanged, true);
   });
 
   mainWindow.on('unmaximize', () => {
-    mainWindow?.webContents.send('window:maximizeChanged', false);
+    mainWindow?.webContents.send(C.windowMaximizeChanged, false);
   });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+
+  if (process.env['STRUCTOGEN_SMOKE'] === '1') {
+    runSmoke(mainWindow, handlers);
+  }
 }
 
-function registerIpcHandlers(): void {
-  ipcMain.handle('dialog:open', async (_event, options: ElectronOpenDialogOptions) => {
-    if (!mainWindow) {
-      return null;
-    }
-
-    const result = await dialog.showOpenDialog(mainWindow, options);
-    return result.canceled ? null : result.filePaths;
-  });
-
-  ipcMain.handle('dialog:save', async (_event, options: ElectronSaveDialogOptions) => {
-    if (!mainWindow) {
-      return null;
-    }
-
-    const result = await dialog.showSaveDialog(mainWindow, options);
-    return result.canceled ? null : result.filePath;
-  });
-
-  ipcMain.handle('fs:readFile', async (_event, filePath: string) => fs.readFile(filePath, 'utf-8'));
-
-  ipcMain.handle('fs:writeFile', async (_event, filePath: string, content: string) => {
-    await fs.mkdir(path.dirname(filePath), { recursive: true });
-    await fs.writeFile(filePath, content, 'utf-8');
-  });
-
-  ipcMain.handle('fs:pathExists', async (_event, filePath: string) => {
+/**
+ * Smoke hook (STRUCTOGEN_SMOKE=1): once the window finished (or failed) loading, call the real
+ * templates:list and plugins:list handlers, write {rendererLoaded, templateSets, plugins, error?}
+ * as JSON to STRUCTOGEN_SMOKE_OUT and quit. Used to verify the packaged app.
+ */
+function runSmoke(win: BrowserWindow, handlers: HandlerMap): void {
+  let done = false;
+  const finish = async (rendererLoaded: boolean, loadError?: string): Promise<void> => {
+    if (done) return;
+    done = true;
+    const out: Record<string, unknown> = { rendererLoaded, packaged: app.isPackaged };
+    if (loadError) out['loadError'] = loadError;
     try {
-      await fs.access(filePath);
-      return true;
-    } catch {
-      return false;
+      out['templateSets'] = await handlers[C.listTemplateSets]();
+      out['plugins'] = await handlers[C.listPlugins]();
+    } catch (e) {
+      out['error'] = e instanceof Error ? e.message : String(e);
     }
-  });
+    const target = process.env['STRUCTOGEN_SMOKE_OUT'];
+    if (target) await fs.writeFile(target, JSON.stringify(out, null, 2), 'utf8');
+    app.quit();
+  };
+  win.webContents.once('did-finish-load', () => void finish(true));
+  win.webContents.once('did-fail-load', (_e, code, desc) => void finish(false, `${code} ${desc}`));
+  setTimeout(() => void finish(false, 'timeout'), 12000);
+}
 
-  ipcMain.handle('fs:readDir', async (_event, dirPath: string) => fs.readdir(dirPath));
+function registerIpcHandlers(handlers: HandlerMap): void {
+  for (const [channel, handler] of Object.entries(handlers)) {
+    ipcMain.handle(channel, (_event, ...args) => handler(...args));
+  }
 
-  ipcMain.handle('fs:isDirectory', async (_event, dirPath: string) => {
-    try {
-      return (await fs.stat(dirPath)).isDirectory();
-    } catch {
-      return false;
-    }
-  });
-
-  ipcMain.handle('core:generate', async (_event, options: GenerateOptions): Promise<GenerateResult> => {
-    void options;
-
-    return {
-      success: false,
-      outputFiles: [],
-      diagnostics: [],
-      errors: ['Core engine not yet implemented.'],
-    };
-  });
-
-  ipcMain.handle('core:validateSchema', async (_event, schemaPath: string): Promise<string[]> => {
-    void schemaPath;
-
-    return ['Schema validation not yet implemented.'];
-  });
-
-  ipcMain.handle("app:getInfo", (): AppInfo => ({
-    version: app.getVersion(),
-    platform: normalizePlatform(process.platform),
-  }));
-
-  ipcMain.on('window:minimize', () => {
+  ipcMain.on(C.windowMinimize, () => {
     mainWindow?.minimize();
   });
 
-  ipcMain.on('window:toggleMaximize', () => {
+  ipcMain.on(C.windowToggleMaximize, () => {
     if (!mainWindow) {
       return;
     }
@@ -138,26 +149,19 @@ function registerIpcHandlers(): void {
     mainWindow.maximize();
   });
 
-  ipcMain.on('window:close', () => {
+  ipcMain.on(C.windowClose, () => {
     mainWindow?.close();
   });
 }
 
 app.whenReady().then(() => {
-  // 1. Initialize plugin manager
-  const pluginManager = new ElectronPluginManager();
-  pluginManager.resolveUserPluginDirectory();
-  pluginManager.loadUserPlugins();
-
-  // 2. Register IPC handlers
-  registerIpcHandlers();
-
-  // 3. Create the main window
-  createWindow();
+  const handlers = createHandlerMap();
+  registerIpcHandlers(handlers);
+  createWindow(handlers);
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
+      createWindow(handlers);
     }
   });
 });
