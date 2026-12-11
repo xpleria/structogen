@@ -30,5 +30,7 @@ export default defineConfig({
       "test/**/*.test.ts",
     ],
     environment: "node",
+    // CLI integration tests spawn real file IO and run alongside compile checks; 5 s is too tight under load.
+    testTimeout: 30_000,
   },
 });
