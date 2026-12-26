@@ -13,5 +13,4 @@ Read this index first to see deferred ideas and their prerequisites. A horizon t
 
 | Topic | Answers | Status |
 | --- | --- | --- |
-| [Product claims verification](10-product-claims-verification/00-product-claims-verification-index.md) | Whether `README.json` should be corrected, regenerated or removed; its claims no longer match the product. | `horizon: idea` |
 | [Generator and desktop gaps](20-generator-and-desktop-gaps/00-generator-and-desktop-gaps-index.md) | What is missing or untested in the desktop app and the generated code since the first complete version. | `horizon: deferred` |
