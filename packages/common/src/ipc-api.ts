@@ -4,7 +4,7 @@ import type { GenerateRequest, GenerateResult, ProjectConfig } from "./generate-
 /**
  * The preload bridge between the Angular renderer and the Electron main process
  * (`window.structogen`). Pure types: safe to import from the browser bundle.
- * The engine runs in the main process only (decision P-009).
+ * The engine runs in the main process only (decision D-009).
  */
 
 export interface FileFilter {

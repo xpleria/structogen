@@ -10,8 +10,7 @@ allowBuilds:
     lmdb: true
     msgpackr-extract: true
 # Security overrides: lift vulnerable transitive versions that their parents still pin
-# (Dependabot cannot update these; see agent-docs/02-forge/10-template-driven-generation/40-progress.md,
-# "Dependency security"). Remove an entry once
+# (Dependabot cannot update these; see docs/04-development/10-dependency-overrides.md). Remove an entry once
 # its parent ships a fixed range.
 overrides:
   "css-what@<8.1.0": "^8.1.0"

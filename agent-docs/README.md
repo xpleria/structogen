@@ -24,4 +24,4 @@ Shared naming, numbering, headers, retrieval, evidence, helper, and split/merge 
 
 ## Current contents
 
-The three required lifecycle areas and their indexes are initialized. No lore topic or active forge workstream is present. The horizon index links one owner-approved horizon idea; its presence does not authorize README edits or feature implementation.
+See each area's index. Horizon topics do not authorize any work.

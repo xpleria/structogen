@@ -1,7 +1,7 @@
 /**
  * Structogen schema model: the normalized form of JSON Schema documents that
  * template sets render. Templates never see raw JSON Schema.
- * Contract: agent-docs/02-forge/10-template-driven-generation/10-template-system-design.md §3
+ * See docs/03-architecture/10-generation-engine.md
  */
 
 export type PrimitiveName = "string" | "integer" | "number" | "boolean" | "any";
