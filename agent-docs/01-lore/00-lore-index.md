@@ -3,7 +3,7 @@
 - **Scope:** Find living lessons, rationale, and pitfalls by enduring subject.
 - **Keywords:** lore, lessons, rationale, pitfalls, practices
 - **Status:** lore
-- **Updated:** 2026-10-29
+- **Updated:** 2026-12-26
 - **Sources:** `../README.md`; `../../docs/README.md`; project sources as cited by future lore topics
 
 ## Reading guide
@@ -14,5 +14,4 @@ Read this index first, then the linked subject topic relevant to the task. Add a
 
 | Topic | Answers | Status |
 | --- | --- | --- |
-
-No lore topics exist yet.
+| [Build, test and packaging](10-build-test-and-packaging.md) | Pitfalls in packaging, dependency upgrades, tests and code scanning. | `lore` |
