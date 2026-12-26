@@ -2,8 +2,8 @@
 
 - **Scope:** The single status source for the template-driven generation workstream.
 - **Keywords:** progress, status, merged branches, audits, subagents, open items
-- **Status:** forge: delivered and pushed (CI green); awaiting owner review of the remaining defaulted decisions
-- **Updated:** 2026-12-19
+- **Status:** forge: delivered and pushed (CI green); all design choices confirmed; awaiting owner acceptance of the topic
+- **Updated:** 2026-12-26
 - **Sources:** git history of `main`; [20-delivery-plan.md](20-delivery-plan.md)
 
 ## Status
@@ -72,4 +72,5 @@ Closed all 297 open Dependabot alerts (8 critical, 138 high, 120 medium, 31 low)
 
 - Pushed to `origin/main` on 2026-12-11 (local commits rewritten to the GitHub noreply email first); CI green on the first run.
 - Worktrees and merged branches removed; `../structogen-wt/` deleted (owner approval 2026-12-11).
-- P-002 (LiquidJS) approved by the owner; the other defaulted decisions in [30-defaulted-decisions.md](30-defaulted-decisions.md) await confirmation.
+- All design choices in [30-defaulted-decisions.md](30-defaulted-decisions.md) are confirmed by the owner: P-002 (LiquidJS) on 2026-12-11, P-003 to P-009 on 2026-12-26.
+- Owner acceptance of the finished work is pending; the topic closes into `docs/`, lore and horizon after it.
